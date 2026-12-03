@@ -1,0 +1,377 @@
+{
+  "schema_version": "1.0",
+  "design_ref": "DES-01@v1",
+  "project": "校聚 (XiaoJu) 校园活动发布与参与平台",
+  "coverage_threshold": 0.9,
+  "viewports": {
+    "mobile": { "width": 390, "height": 844 },
+    "admin": { "width": 1440, "height": 900 },
+    "spec": { "width": 1440, "height": 900 }
+  },
+  "modules": [
+    { "id": "MOD-1", "name": "用户注册与登录", "end": "mobile", "req_ref": "REQ-01@v1" },
+    { "id": "MOD-2", "name": "活动发布与管理", "end": "mobile", "req_ref": "REQ-02@v1" },
+    { "id": "MOD-3", "name": "活动浏览与报名/购票", "end": "mobile", "req_ref": "REQ-03@v1,REQ-04@v1" },
+    { "id": "MOD-4", "name": "报名管理与签到核销", "end": "mobile", "req_ref": "REQ-05@v1" },
+    { "id": "MOD-5", "name": "消息与通知系统", "end": "mobile", "req_ref": "REQ-06@v1" },
+    { "id": "MOD-6", "name": "青春值积分系统", "end": "mobile", "req_ref": "REQ-07@v1" },
+    { "id": "MOD-7", "name": "辅助功能（搜索/收藏/评价/信用）", "end": "mobile", "req_ref": "REQ-07@v1,REQ-08@v1" },
+    { "id": "MOD-8", "name": "后台管理端（Web）", "end": "admin", "req_ref": "REQ-09@v1" },
+    { "id": "MOD-SPEC", "name": "设计规范与全局交互说明", "end": "spec", "req_ref": "REQ-10@v1" }
+  ],
+  "pages": [
+    {
+      "page_id": "m-login",
+      "end": "mobile",
+      "module_id": "MOD-1",
+      "slice": "S1",
+      "route": "/m/login",
+      "title": "登录与注册",
+      "capture_states": ["default", "banned-blocked"],
+      "interactions": [
+        { "id": "m-login-sms", "label": "手机号+模拟验证码登录" },
+        { "id": "m-login-oauth", "label": "微信/QQ 快捷登录模拟" },
+        { "id": "m-login-banned", "label": "封禁账号登录拦截提示" }
+      ]
+    },
+    {
+      "page_id": "m-auth-verify",
+      "end": "mobile",
+      "module_id": "MOD-1",
+      "slice": "S1",
+      "route": "/m/auth/verify",
+      "title": "学生身份与组织认证",
+      "capture_states": ["unverified", "pending", "verified"],
+      "interactions": [
+        { "id": "m-auth-upload", "label": "上传学生证/组织资质模拟凭证" },
+        { "id": "m-auth-submit", "label": "提交认证进入待审核态" }
+      ]
+    },
+    {
+      "page_id": "m-interests",
+      "end": "mobile",
+      "module_id": "MOD-1",
+      "slice": "S1",
+      "route": "/m/interests",
+      "title": "兴趣标签配置",
+      "capture_states": ["default"],
+      "interactions": [
+        { "id": "m-interests-toggle", "label": "多选切换校园兴趣标签" },
+        { "id": "m-interests-save", "label": "保存标签并联动首页推荐排序" }
+      ]
+    },
+    {
+      "page_id": "m-home",
+      "end": "mobile",
+      "module_id": "MOD-3",
+      "slice": "S0",
+      "route": "/m/home",
+      "title": "首页发现",
+      "capture_states": ["default", "category-filtered"],
+      "interactions": [
+        { "id": "m-home-category", "label": "切换活动分类标签（讲座/比赛/演出/志愿/运动/聚会）" },
+        { "id": "m-home-sort", "label": "切换推荐维度（兴趣推荐/最热/临近开始）" },
+        { "id": "m-home-open-detail", "label": "点击活动卡片进入详情页" },
+        { "id": "m-home-open-search", "label": "点击顶部搜索栏进入搜索筛选页" }
+      ]
+    },
+    {
+      "page_id": "m-search",
+      "end": "mobile",
+      "module_id": "MOD-7",
+      "slice": "S3",
+      "route": "/m/search",
+      "title": "搜索与多维筛选",
+      "capture_states": ["results", "empty"],
+      "interactions": [
+        { "id": "m-search-keyword", "label": "输入关键词实时检索活动" },
+        { "id": "m-search-filters", "label": "组合筛选（时间/地点类型/价格/热度）" },
+        { "id": "m-search-reset", "label": "空态一键重置筛选条件" }
+      ]
+    },
+    {
+      "page_id": "m-activity-detail",
+      "end": "mobile",
+      "module_id": "MOD-3",
+      "slice": "S0",
+      "route": "/m/activity/:id",
+      "sample_route": "/m/activity/act-singer",
+      "title": "活动详情页",
+      "capture_states": ["available", "full-waitlist", "unverified-modal"],
+      "interactions": [
+        { "id": "m-detail-favorite", "label": "收藏/取消收藏活动" },
+        { "id": "m-detail-share", "label": "打开模拟分享面板（微信/QQ/朋友圈/海报）" },
+        { "id": "m-detail-chat", "label": "私信咨询主办方" },
+        { "id": "m-detail-register", "label": "发起报名/购票（未认证拦截）" },
+        { "id": "m-detail-waitlist", "label": "满员时点击加入候补队列" },
+        { "id": "m-detail-album", "label": "查看往届回顾与评价标签" }
+      ]
+    },
+    {
+      "page_id": "m-checkout",
+      "end": "mobile",
+      "module_id": "MOD-3",
+      "slice": "S1",
+      "route": "/m/activity/:id/checkout",
+      "sample_route": "/m/activity/act-singer/checkout",
+      "title": "票种选择与模拟支付",
+      "capture_states": ["ticket-select", "payment-modal", "success"],
+      "interactions": [
+        { "id": "m-checkout-tier", "label": "选择票种（免费票/早鸟票/普通票）与限购校验" },
+        { "id": "m-checkout-coupon", "label": "选用青春值兑换的活动优惠券抵扣" },
+        { "id": "m-checkout-pay", "label": "模拟微信/支付宝确认支付并生成电子票" }
+      ]
+    },
+    {
+      "page_id": "m-tickets",
+      "end": "mobile",
+      "module_id": "MOD-4",
+      "slice": "S1",
+      "route": "/m/tickets",
+      "title": "我的票券",
+      "capture_states": ["upcoming", "waitlisted", "ended", "cancelled"],
+      "interactions": [
+        { "id": "m-tickets-tab", "label": "切换票券分组（待开始/进行中/候补中/已结束/已取消）" },
+        { "id": "m-tickets-open-detail", "label": "打开电子票二维码详情" },
+        { "id": "m-tickets-cancel-waitlist", "label": "主动取消候补排队" }
+      ]
+    },
+    {
+      "page_id": "m-ticket-detail",
+      "end": "mobile",
+      "module_id": "MOD-4",
+      "slice": "S1",
+      "route": "/m/tickets/:id",
+      "sample_route": "/m/tickets/tkt-seed-1",
+      "title": "电子票二维码与退票",
+      "capture_states": ["active-qr", "checked-in", "refunded"],
+      "interactions": [
+        { "id": "m-ticket-qr", "label": "展示电子票二维码与唯一核销码" },
+        { "id": "m-ticket-refund", "label": "申请退票退款并触发候补递补联动" },
+        { "id": "m-ticket-goto-review", "label": "签到结束后跳转评价与回顾相册" }
+      ]
+    },
+    {
+      "page_id": "m-org-dashboard",
+      "end": "mobile",
+      "module_id": "MOD-2",
+      "slice": "S1",
+      "route": "/m/organizer",
+      "title": "组织者活动工作台",
+      "capture_states": ["default"],
+      "interactions": [
+        { "id": "m-org-create", "label": "跳转发布新活动" },
+        { "id": "m-org-toggle-shelf", "label": "上架/下架已审活动" },
+        { "id": "m-org-cancel-activity", "label": "取消活动触发批量退款与通知" },
+        { "id": "m-org-open-checkin", "label": "进入活动报名审核与扫码核销页" }
+      ]
+    },
+    {
+      "page_id": "m-org-publish",
+      "end": "mobile",
+      "module_id": "MOD-2",
+      "slice": "S1",
+      "route": "/m/organizer/publish",
+      "title": "发布/编辑活动与票种设置",
+      "capture_states": ["default", "multi-tier"],
+      "interactions": [
+        { "id": "m-pub-form", "label": "填写基础信息（分类/时间/校内外或线上地点/报名方式）" },
+        { "id": "m-pub-tiers", "label": "增删配置多票种（免费/早鸟/普通、库存、价格、限购）" },
+        { "id": "m-pub-draft", "label": "保存草稿（仅自己可见）" },
+        { "id": "m-pub-submit", "label": "提交后台审核" }
+      ]
+    },
+    {
+      "page_id": "m-org-checkin",
+      "end": "mobile",
+      "module_id": "MOD-4",
+      "slice": "S1",
+      "route": "/m/organizer/activity/:id/checkin",
+      "sample_route": "/m/organizer/activity/act-singer/checkin",
+      "title": "报名管理与现场核销签到",
+      "capture_states": ["checkin-ready", "checkin-success", "duplicate-rejected"],
+      "interactions": [
+        { "id": "m-checkin-approve", "label": "审批需审核报名申请（通过/拒绝）" },
+        { "id": "m-checkin-scan", "label": "扫码/输入票码核销签到并自动发青春值" },
+        { "id": "m-checkin-settle-noshow", "label": "活动结束一键结算未签到爽约扣信用分" }
+      ]
+    },
+    {
+      "page_id": "m-messages",
+      "end": "mobile",
+      "module_id": "MOD-5",
+      "slice": "S3",
+      "route": "/m/messages",
+      "title": "消息与通知中心",
+      "capture_states": ["notifications", "chats", "announcements"],
+      "interactions": [
+        { "id": "m-msg-tab", "label": "切换业务通知 / 站内私信 / 系统公告" },
+        { "id": "m-msg-read", "label": "单条与全部标记已读消除角标" },
+        { "id": "m-msg-open-chat", "label": "进入站内私信会话" }
+      ]
+    },
+    {
+      "page_id": "m-chat",
+      "end": "mobile",
+      "module_id": "MOD-5",
+      "slice": "S3",
+      "route": "/m/messages/chat/:threadId",
+      "sample_route": "/m/messages/chat/thread-photo-1",
+      "title": "站内私信会话",
+      "capture_states": ["default"],
+      "interactions": [
+        { "id": "m-chat-send", "label": "发送私信消息并双向视角同步" },
+        { "id": "m-chat-quick-reply", "label": "发送快捷咨询短语（集合地点/签到时间）" }
+      ]
+    },
+    {
+      "page_id": "m-youth-points",
+      "end": "mobile",
+      "module_id": "MOD-6",
+      "slice": "S2",
+      "route": "/m/points",
+      "title": "青春值积分与兑换中心",
+      "capture_states": ["mall", "ledger", "insufficient-blocked"],
+      "interactions": [
+        { "id": "m-pts-redeem-coupon", "label": "兑换活动优惠券并立即可用于购票" },
+        { "id": "m-pts-redeem-merch", "label": "兑换限量周边进入后台审核" },
+        { "id": "m-pts-redeem-priority", "label": "兑换热门活动优先抢票资格" },
+        { "id": "m-pts-ledger", "label": "查看青春值收支明细与有效期提示" }
+      ]
+    },
+    {
+      "page_id": "m-profile",
+      "end": "mobile",
+      "module_id": "MOD-7",
+      "slice": "S2",
+      "route": "/m/profile",
+      "title": "个人中心与信用档案",
+      "capture_states": ["verified-student", "favorites", "credit-log"],
+      "interactions": [
+        { "id": "m-prof-favorites", "label": "查看并管理我的收藏列表" },
+        { "id": "m-prof-credit", "label": "查看信用分等级、优先权状态与爽约扣分记录" },
+        { "id": "m-prof-entries", "label": "跳转学生认证 / 兴趣标签 / 青春值 / 组织者工作台" }
+      ]
+    },
+    {
+      "page_id": "m-review",
+      "end": "mobile",
+      "module_id": "MOD-7",
+      "slice": "S3",
+      "route": "/m/activity/:id/review",
+      "sample_route": "/m/activity/act-photo/review",
+      "title": "双向评价与精彩回顾相册",
+      "capture_states": ["submit-review", "highlight-album"],
+      "interactions": [
+        { "id": "m-rev-submit", "label": "签到后提交星级评分、标签与照片并首评领青春值" },
+        { "id": "m-rev-org-reply", "label": "组织者回评/回复参与者" },
+        { "id": "m-rev-album-share", "label": "浏览自动生成的精彩回顾相册卡片并模拟分享" }
+      ]
+    },
+    {
+      "page_id": "admin-dashboard",
+      "end": "admin",
+      "module_id": "MOD-8",
+      "slice": "S3",
+      "route": "/admin/dashboard",
+      "title": "后台数据统计看板",
+      "capture_states": ["default"],
+      "interactions": [
+        { "id": "adm-dash-range", "label": "切换统计周期筛选（近7天/近30天/全学期）" },
+        { "id": "adm-dash-charts", "label": "实时联动展示发布量、转化率、分类热度与活跃趋势" }
+      ]
+    },
+    {
+      "page_id": "admin-users",
+      "end": "admin",
+      "module_id": "MOD-8",
+      "slice": "S1",
+      "route": "/admin/users",
+      "title": "用户与组织资质审核管理",
+      "capture_states": ["student-audit", "org-audit"],
+      "interactions": [
+        { "id": "adm-usr-approve", "label": "审核通过/驳回学生身份与组织资质申请" },
+        { "id": "adm-usr-ban", "label": "封禁/解封违规用户并实时同步移动端拦截" }
+      ]
+    },
+    {
+      "page_id": "admin-activities",
+      "end": "admin",
+      "module_id": "MOD-8",
+      "slice": "S0",
+      "route": "/admin/activities",
+      "title": "活动上架图文审核与监管",
+      "capture_states": ["pending-list", "detail-drawer"],
+      "interactions": [
+        { "id": "adm-act-inspect", "label": "打开待审核活动图文与票种详情抽屉" },
+        { "id": "adm-act-approve", "label": "审核通过上架或填写驳回理由退回" },
+        { "id": "adm-act-force-cancel", "label": "强制取消违规活动并触发批量退款" }
+      ]
+    },
+    {
+      "page_id": "admin-orders",
+      "end": "admin",
+      "module_id": "MOD-8",
+      "slice": "S2",
+      "route": "/admin/orders",
+      "title": "订单、退款与投诉纠纷监管",
+      "capture_states": ["orders", "refunds", "complaints"],
+      "interactions": [
+        { "id": "adm-ord-filter", "label": "按状态筛选订单与批量退款流水" },
+        { "id": "adm-ord-refund-resolve", "label": "审核/确认异常退票退款单" },
+        { "id": "adm-ord-complaint", "label": "受理并裁决用户活动投诉纠纷" }
+      ]
+    },
+    {
+      "page_id": "admin-points",
+      "end": "admin",
+      "module_id": "MOD-8",
+      "slice": "S2",
+      "route": "/admin/points",
+      "title": "青春值发放、兑换审核与规则配置",
+      "capture_states": ["rules-config", "redemption-audit"],
+      "interactions": [
+        { "id": "adm-pts-rule-save", "label": "修改签到/评价/发布分值与有效期并实时同步移动端" },
+        { "id": "adm-pts-redeem-approve", "label": "审核通过/驳回限量周边兑换申请" },
+        { "id": "adm-pts-ledger", "label": "检索平台青春值发放与消耗记录" }
+      ]
+    },
+    {
+      "page_id": "admin-announcements",
+      "end": "admin",
+      "module_id": "MOD-8",
+      "slice": "S3",
+      "route": "/admin/announcements",
+      "title": "平台系统公告管理",
+      "capture_states": ["default"],
+      "interactions": [
+        { "id": "adm-ann-publish", "label": "发布新平台公告并实时推送到移动端消息中心" },
+        { "id": "adm-ann-archive", "label": "下线过期公告" }
+      ]
+    },
+    {
+      "page_id": "spec-design-tokens",
+      "end": "spec",
+      "module_id": "MOD-SPEC",
+      "slice": "S0",
+      "route": "/spec/design-tokens",
+      "title": "校聚视觉设计规范页",
+      "capture_states": ["default"],
+      "interactions": [
+        { "id": "spec-tok-copy", "label": "实时读取 design-tokens.json 展示色板/字体/圆角/核心组件并支持复制 Token" }
+      ]
+    },
+    {
+      "page_id": "spec-global-interactions",
+      "end": "spec",
+      "module_id": "MOD-SPEC",
+      "slice": "S4",
+      "route": "/spec/global-interactions",
+      "title": "全局交互规范与状态说明页",
+      "capture_states": ["default"],
+      "interactions": [
+        { "id": "spec-int-preview", "label": "切换演示导航规则、登录/认证拦截、加载/空态/Toast 反馈样板" }
+      ]
+    }
+  ]
+}

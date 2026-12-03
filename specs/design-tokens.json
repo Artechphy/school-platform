@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1",
+  "design_ref": "DES-01@v1,DES-FE-02@v1",
+  "brand": {
+    "name": "校聚",
+    "english_name": "XiaoJu",
+    "theme_concept": "青春活力蓝 × 暖橙行动色 × 清爽校园留白"
+  },
+  "breakpoints": {
+    "compact": { "max_width": 639, "capture_viewport": { "width": 390, "height": 844 } },
+    "medium": { "min_width": 640, "max_width": 1023, "capture_viewport": { "width": 768, "height": 1024 } },
+    "expanded": { "min_width": 1024, "capture_viewport": { "width": 1440, "height": 900 } }
+  },
+  "container_queries": {
+    "activity-card": { "horizontal_min_inline_size": 320 },
+    "data-table": { "stacked_max_inline_size": 599 },
+    "detail-layout": { "two_column_min_inline_size": 820 },
+    "kpi-strip": { "item_min_inline_size": 180 }
+  },
+  "colors": {
+    "brand_primary": "#2563EB",
+    "brand_primary_hover": "#1D4ED8",
+    "brand_primary_soft": "#EFF6FF",
+    "brand_accent": "#F97316",
+    "brand_accent_soft": "#FFF7ED",
+    "youth_gold": "#F59E0B",
+    "youth_gold_soft": "#FEF3C7",
+    "semantic_success": "#10B981",
+    "semantic_success_soft": "#ECFDF5",
+    "semantic_warning": "#F59E0B",
+    "semantic_warning_soft": "#FFFBEB",
+    "semantic_danger": "#EF4444",
+    "semantic_danger_soft": "#FEF2F2",
+    "semantic_info": "#0EA5E9",
+    "bg_page_mobile": "#F8FAFC",
+    "bg_page_admin": "#F1F5F9",
+    "bg_surface": "#FFFFFF",
+    "bg_subtle": "#F1F5F9",
+    "border_default": "#E2E8F0",
+    "border_strong": "#CBD5E1",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "text_muted": "#94A3B8",
+    "text_inverse": "#FFFFFF"
+  },
+  "typography": {
+    "font_family_sans": "\"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Inter\", -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_mono": "\"SF Mono\", \"JetBrains Mono\", ui-monospace, monospace",
+    "scale": {
+      "display": { "size": 24, "fluid": "clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem)", "lineHeight": 1.33, "weight": 700 },
+      "h1": { "size": 20, "fluid": "clamp(1.1875rem, 1rem + 0.8vw, 1.5rem)", "lineHeight": 1.38, "weight": 700 },
+      "h2": { "size": 17, "fluid": "clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem)", "lineHeight": 1.4, "weight": 600 },
+      "h3": { "size": 15, "fluid": "0.9375rem", "lineHeight": 1.45, "weight": 600 },
+      "body": { "size": 14, "fluid": "0.875rem", "lineHeight": 1.5, "weight": 400 },
+      "caption": { "size": 12, "fluid": "0.75rem", "lineHeight": 1.4, "weight": 400 },
+      "micro": { "size": 11, "fluid": "0.6875rem", "lineHeight": 1.3, "weight": 500 }
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
+  "radii": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20,
+    "full": 9999
+  },
+  "shadows": {
+    "card": "0 2px 10px rgba(15, 23, 42, 0.06)",
+    "floating": "0 8px 24px rgba(37, 99, 235, 0.14)",
+    "modal": "0 16px 40px rgba(15, 23, 42, 0.18)"
+  },
+  "touch_targets": {
+    "min_size_px": 44,
+    "compact_action_min_height_px": 40
+  },
+  "layout": {
+    "front_max_content_inline_size": 1200,
+    "front_nav_rail_width": 72,
+    "card_grid_min_track": 280,
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status_bar_height": 44,
+      "top_nav_height": 48,
+      "bottom_tab_height": 64,
+      "page_padding_x": 16
+    },
+    "admin": {
+      "width": 1440,
+      "height": 900,
+      "sidebar_width": 228,
+      "topbar_height": 60,
+      "content_padding": 24
+    }
+  },
+  "icon_library": "lucide-react (2px stroke, 16/20/24px standard sizes)"
+}

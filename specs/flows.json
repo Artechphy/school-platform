@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "design_ref": "DES-03@v1,DES-04@v1,DES-05@v1",
+  "activity_lifecycle": {
+    "states": [
+      "draft",
+      "pending_review",
+      "rejected",
+      "published",
+      "unpublished",
+      "ongoing",
+      "ended",
+      "cancelled"
+    ],
+    "terminal_states": ["ended", "cancelled"],
+    "transitions": {
+      "draft": ["pending_review"],
+      "pending_review": ["published", "rejected"],
+      "rejected": ["pending_review"],
+      "published": ["unpublished", "ongoing", "cancelled"],
+      "unpublished": ["published", "cancelled"],
+      "ongoing": ["ended", "cancelled"],
+      "ended": [],
+      "cancelled": []
+    }
+  },
+  "ticket_lifecycle": {
+    "states": [
+      "pending_approval",
+      "waitlisted",
+      "active",
+      "checked_in",
+      "refunded",
+      "cancelled",
+      "no_show"
+    ],
+    "terminal_states": ["checked_in", "refunded", "cancelled", "no_show"],
+    "quota_occupying_states": ["pending_approval", "active", "checked_in"],
+    "transitions": {
+      "pending_approval": ["active", "cancelled"],
+      "waitlisted": ["active", "cancelled"],
+      "active": ["checked_in", "refunded", "no_show"],
+      "checked_in": [],
+      "refunded": [],
+      "cancelled": [],
+      "no_show": []
+    }
+  },
+  "waitlist_policy": {
+    "priority_sort": [
+      { "field": "creditScore", "order": "desc" },
+      { "field": "enqueuedAt", "order": "asc" }
+    ],
+    "auto_promote_on_refund": true,
+    "promote_count_per_release": 1
+  },
+  "youth_points_defaults": {
+    "earn_rules": {
+      "checkin": 20,
+      "review": 10,
+      "invite_friend": 15,
+      "publish_quality_activity": 30
+    },
+    "validity_days": 180,
+    "allow_negative_balance": false,
+    "redeem_catalog": [
+      { "id": "item-coupon-10", "type": "coupon", "title": "10元活动满减券", "cost": 30, "discount": 10, "requires_admin_audit": false },
+      { "id": "item-priority-pass", "type": "priority_pass", "title": "热门活动优先抢票资格", "cost": 50, "requires_admin_audit": false },
+      { "id": "item-canvas-bag", "type": "merch", "title": "校聚限量联名帆布袋", "cost": 80, "requires_admin_audit": true }
+    ]
+  },
+  "credit_policy": {
+    "initial_score": 100,
+    "min_score": 0,
+    "max_score": 120,
+    "no_show_penalty": 15,
+    "checkin_bonus": 2,
+    "priority_threshold": 90
+  },
+  "global_interactions": {
+    "auth_guards": [
+      { "action": "register_or_buy", "requires": "student_verified", "blocked_behavior": "弹出身份认证引导弹窗，跳转 /m/auth/verify" },
+      { "action": "publish_activity", "requires": "org_or_student_verified", "blocked_behavior": "弹出资质认证提示，跳转 /m/auth/verify" },
+      { "action": "any_write_action", "requires": "not_banned", "blocked_behavior": "阻断写入并展示封禁原因横幅" }
+    ],
+    "feedback_patterns": {
+      "toast_duration_ms": 2200,
+      "destructive_confirm_required": ["cancel_activity", "refund_ticket", "ban_user", "settle_noshow"],
+      "empty_state_requires_cta": true
+    }
+  },
+  "seed_personas": [
+    { "id": "u-student-unverified", "name": "林小满", "role": "student", "verified": false, "banned": false, "creditScore": 100, "youthPoints": 20, "interests": ["音乐", "学术"] },
+    { "id": "u-student-a", "name": "陈星河", "role": "student", "verified": true, "banned": false, "creditScore": 100, "youthPoints": 65, "interests": ["音乐", "演出", "摄影"] },
+    { "id": "u-student-b", "name": "周清扬", "role": "student", "verified": true, "banned": false, "creditScore": 96, "youthPoints": 90, "interests": ["摄影", "户外", "公益"] },
+    { "id": "u-student-lowcredit", "name": "赵爽约", "role": "student", "verified": true, "banned": false, "creditScore": 72, "youthPoints": 15, "interests": ["体育", "摄影"] },
+    { "id": "u-org-photo", "name": "光影摄影社", "role": "organizer", "verified": true, "banned": false, "creditScore": 105, "youthPoints": 140, "interests": ["摄影", "艺术"] },
+    { "id": "u-admin", "name": "校团委管理员", "role": "admin", "verified": true, "banned": false, "creditScore": 100, "youthPoints": 0, "interests": [] }
+  ]
+}

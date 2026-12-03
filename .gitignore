@@ -1,0 +1,22 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & Build
+node_modules/
+app/dist/
+app/.vite/
+*.log
+
+# Local test & temp caches
+.pytest_cache/
+__pycache__/
+*.pyc
+playwright-report/
+test-results/
+
+# Axure temporary files
+axure-win/build/*.rp~
+axure-win/verification/html-export/

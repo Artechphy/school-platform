@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-photo" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg-photo)"/>
+  <circle cx="510" cy="96" r="88" fill="#FFFFFF" fill-opacity="0.2"/>
+  <circle cx="130" cy="290" r="110" fill="#1D4ED8" fill-opacity="0.14"/>
+  <rect x="240" y="110" width="160" height="122" rx="22" fill="#0F172A" fill-opacity="0.82"/>
+  <rect x="284" y="94" width="72" height="22" rx="8" fill="#0F172A" fill-opacity="0.82"/>
+  <circle cx="320" cy="171" r="38" fill="#EFF6FF"/>
+  <circle cx="320" cy="171" r="24" fill="#2563EB"/>
+  <circle cx="329" cy="162" r="7" fill="#FFFFFF" fill-opacity="0.8"/>
+  <path d="M98 112c24-28 58-22 66 8-28 8-48 2-66-8z" fill="#FEF3C7"/>
+  <path d="M490 250c28-24 62-12 64 18-30 4-48-4-64-18z" fill="#FFF7ED"/>
+  <rect x="44" y="40" width="124" height="32" rx="16" fill="#0F172A" fill-opacity="0.22"/>
+  <text x="64" y="61" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700">秋日银杏外拍</text>
+</svg>

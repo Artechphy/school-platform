@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg-singer" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="58%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg-singer)"/>
+  <polygon points="160,0 260,360 80,360" fill="#FFFFFF" fill-opacity="0.1"/>
+  <polygon points="460,0 560,360 360,360" fill="#FEF3C7" fill-opacity="0.14"/>
+  <circle cx="490" cy="120" r="68" fill="#F59E0B" fill-opacity="0.26"/>
+  <path d="M40 280 Q140 220 240 270 T440 250 T640 265" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round"/>
+  <path d="M40 308 Q150 250 260 296 T470 278 T640 295" stroke="#FFF7ED" stroke-opacity="0.3" stroke-width="4" stroke-linecap="round"/>
+  <rect x="44" y="40" width="128" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.18"/>
+  <text x="64" y="61" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700">校园十佳歌手</text>
+  <circle cx="320" cy="158" r="44" fill="#FFFFFF" fill-opacity="0.18"/>
+  <path d="M312 134v40a10 10 0 1 1-6-9v-37l32-8v34a10 10 0 1 1-6-9v-20l-20 5z" fill="#FFFFFF"/>
+</svg>

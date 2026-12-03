@@ -1,0 +1,593 @@
+{
+  "schema_version": "1.0",
+  "design_ref": "DES-06@v1",
+  "target_slice": "ALL",
+  "build_id": "build-a4dbc1e5d323",
+  "spec_rev": "dbad6540ea87c82c",
+  "generated_at": "2026-12-03T12:44:02.694Z",
+  "coverage_threshold": 0.9,
+  "total_declared_interactions": 72,
+  "verified_interactions_count": 72,
+  "overall_coverage": 1,
+  "slice_declared_interactions": 72,
+  "slice_verified_interactions": 72,
+  "slice_coverage": 1,
+  "modules": [
+    {
+      "module_id": "MOD-1",
+      "name": "用户注册与登录",
+      "declared": 7,
+      "verified": 7,
+      "items": [
+        {
+          "id": "m-login-sms",
+          "label": "手机号+模拟验证码登录",
+          "page_id": "m-login",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-login-oauth",
+          "label": "微信/QQ 快捷登录模拟",
+          "page_id": "m-login",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-login-banned",
+          "label": "封禁账号登录拦截提示",
+          "page_id": "m-login",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-auth-upload",
+          "label": "上传学生证/组织资质模拟凭证",
+          "page_id": "m-auth-verify",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-auth-submit",
+          "label": "提交认证进入待审核态",
+          "page_id": "m-auth-verify",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-interests-toggle",
+          "label": "多选切换校园兴趣标签",
+          "page_id": "m-interests",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-interests-save",
+          "label": "保存标签并联动首页推荐排序",
+          "page_id": "m-interests",
+          "slice": "S1",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-2",
+      "name": "活动发布与管理",
+      "declared": 8,
+      "verified": 8,
+      "items": [
+        {
+          "id": "m-org-create",
+          "label": "跳转发布新活动",
+          "page_id": "m-org-dashboard",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-org-toggle-shelf",
+          "label": "上架/下架已审活动",
+          "page_id": "m-org-dashboard",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-org-cancel-activity",
+          "label": "取消活动触发批量退款与通知",
+          "page_id": "m-org-dashboard",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-org-open-checkin",
+          "label": "进入活动报名审核与扫码核销页",
+          "page_id": "m-org-dashboard",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-pub-form",
+          "label": "填写基础信息（分类/时间/校内外或线上地点/报名方式）",
+          "page_id": "m-org-publish",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-pub-tiers",
+          "label": "增删配置多票种（免费/早鸟/普通、库存、价格、限购）",
+          "page_id": "m-org-publish",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-pub-draft",
+          "label": "保存草稿（仅自己可见）",
+          "page_id": "m-org-publish",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-pub-submit",
+          "label": "提交后台审核",
+          "page_id": "m-org-publish",
+          "slice": "S1",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-3",
+      "name": "活动浏览与报名/购票",
+      "declared": 13,
+      "verified": 13,
+      "items": [
+        {
+          "id": "m-home-category",
+          "label": "切换活动分类标签（讲座/比赛/演出/志愿/运动/聚会）",
+          "page_id": "m-home",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-home-sort",
+          "label": "切换推荐维度（兴趣推荐/最热/临近开始）",
+          "page_id": "m-home",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-home-open-detail",
+          "label": "点击活动卡片进入详情页",
+          "page_id": "m-home",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-home-open-search",
+          "label": "点击顶部搜索栏进入搜索筛选页",
+          "page_id": "m-home",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-detail-favorite",
+          "label": "收藏/取消收藏活动",
+          "page_id": "m-activity-detail",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-detail-share",
+          "label": "打开模拟分享面板（微信/QQ/朋友圈/海报）",
+          "page_id": "m-activity-detail",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-detail-chat",
+          "label": "私信咨询主办方",
+          "page_id": "m-activity-detail",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-detail-register",
+          "label": "发起报名/购票（未认证拦截）",
+          "page_id": "m-activity-detail",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-detail-waitlist",
+          "label": "满员时点击加入候补队列",
+          "page_id": "m-activity-detail",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-detail-album",
+          "label": "查看往届回顾与评价标签",
+          "page_id": "m-activity-detail",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "m-checkout-tier",
+          "label": "选择票种（免费票/早鸟票/普通票）与限购校验",
+          "page_id": "m-checkout",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-checkout-coupon",
+          "label": "选用青春值兑换的活动优惠券抵扣",
+          "page_id": "m-checkout",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-checkout-pay",
+          "label": "模拟微信/支付宝确认支付并生成电子票",
+          "page_id": "m-checkout",
+          "slice": "S1",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-4",
+      "name": "报名管理与签到核销",
+      "declared": 9,
+      "verified": 9,
+      "items": [
+        {
+          "id": "m-tickets-tab",
+          "label": "切换票券分组（待开始/进行中/候补中/已结束/已取消）",
+          "page_id": "m-tickets",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-tickets-open-detail",
+          "label": "打开电子票二维码详情",
+          "page_id": "m-tickets",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-tickets-cancel-waitlist",
+          "label": "主动取消候补排队",
+          "page_id": "m-tickets",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-ticket-qr",
+          "label": "展示电子票二维码与唯一核销码",
+          "page_id": "m-ticket-detail",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-ticket-refund",
+          "label": "申请退票退款并触发候补递补联动",
+          "page_id": "m-ticket-detail",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-ticket-goto-review",
+          "label": "签到结束后跳转评价与回顾相册",
+          "page_id": "m-ticket-detail",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-checkin-approve",
+          "label": "审批需审核报名申请（通过/拒绝）",
+          "page_id": "m-org-checkin",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-checkin-scan",
+          "label": "扫码/输入票码核销签到并自动发青春值",
+          "page_id": "m-org-checkin",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "m-checkin-settle-noshow",
+          "label": "活动结束一键结算未签到爽约扣信用分",
+          "page_id": "m-org-checkin",
+          "slice": "S1",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-5",
+      "name": "消息与通知系统",
+      "declared": 5,
+      "verified": 5,
+      "items": [
+        {
+          "id": "m-msg-tab",
+          "label": "切换业务通知 / 站内私信 / 系统公告",
+          "page_id": "m-messages",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-msg-read",
+          "label": "单条与全部标记已读消除角标",
+          "page_id": "m-messages",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-msg-open-chat",
+          "label": "进入站内私信会话",
+          "page_id": "m-messages",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-chat-send",
+          "label": "发送私信消息并双向视角同步",
+          "page_id": "m-chat",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-chat-quick-reply",
+          "label": "发送快捷咨询短语（集合地点/签到时间）",
+          "page_id": "m-chat",
+          "slice": "S3",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-6",
+      "name": "青春值积分系统",
+      "declared": 4,
+      "verified": 4,
+      "items": [
+        {
+          "id": "m-pts-redeem-coupon",
+          "label": "兑换活动优惠券并立即可用于购票",
+          "page_id": "m-youth-points",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "m-pts-redeem-merch",
+          "label": "兑换限量周边进入后台审核",
+          "page_id": "m-youth-points",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "m-pts-redeem-priority",
+          "label": "兑换热门活动优先抢票资格",
+          "page_id": "m-youth-points",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "m-pts-ledger",
+          "label": "查看青春值收支明细与有效期提示",
+          "page_id": "m-youth-points",
+          "slice": "S2",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-7",
+      "name": "辅助功能（搜索/收藏/评价/信用）",
+      "declared": 9,
+      "verified": 9,
+      "items": [
+        {
+          "id": "m-search-keyword",
+          "label": "输入关键词实时检索活动",
+          "page_id": "m-search",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-search-filters",
+          "label": "组合筛选（时间/地点类型/价格/热度）",
+          "page_id": "m-search",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-search-reset",
+          "label": "空态一键重置筛选条件",
+          "page_id": "m-search",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-prof-favorites",
+          "label": "查看并管理我的收藏列表",
+          "page_id": "m-profile",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "m-prof-credit",
+          "label": "查看信用分等级、优先权状态与爽约扣分记录",
+          "page_id": "m-profile",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "m-prof-entries",
+          "label": "跳转学生认证 / 兴趣标签 / 青春值 / 组织者工作台",
+          "page_id": "m-profile",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "m-rev-submit",
+          "label": "签到后提交星级评分、标签与照片并首评领青春值",
+          "page_id": "m-review",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-rev-org-reply",
+          "label": "组织者回评/回复参与者",
+          "page_id": "m-review",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "m-rev-album-share",
+          "label": "浏览自动生成的精彩回顾相册卡片并模拟分享",
+          "page_id": "m-review",
+          "slice": "S3",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-8",
+      "name": "后台管理端（Web）",
+      "declared": 15,
+      "verified": 15,
+      "items": [
+        {
+          "id": "adm-dash-range",
+          "label": "切换统计周期筛选（近7天/近30天/全学期）",
+          "page_id": "admin-dashboard",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "adm-dash-charts",
+          "label": "实时联动展示发布量、转化率、分类热度与活跃趋势",
+          "page_id": "admin-dashboard",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "adm-usr-approve",
+          "label": "审核通过/驳回学生身份与组织资质申请",
+          "page_id": "admin-users",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "adm-usr-ban",
+          "label": "封禁/解封违规用户并实时同步移动端拦截",
+          "page_id": "admin-users",
+          "slice": "S1",
+          "verified": true
+        },
+        {
+          "id": "adm-act-inspect",
+          "label": "打开待审核活动图文与票种详情抽屉",
+          "page_id": "admin-activities",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "adm-act-approve",
+          "label": "审核通过上架或填写驳回理由退回",
+          "page_id": "admin-activities",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "adm-act-force-cancel",
+          "label": "强制取消违规活动并触发批量退款",
+          "page_id": "admin-activities",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "adm-ord-filter",
+          "label": "按状态筛选订单与批量退款流水",
+          "page_id": "admin-orders",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "adm-ord-refund-resolve",
+          "label": "审核/确认异常退票退款单",
+          "page_id": "admin-orders",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "adm-ord-complaint",
+          "label": "受理并裁决用户活动投诉纠纷",
+          "page_id": "admin-orders",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "adm-pts-rule-save",
+          "label": "修改签到/评价/发布分值与有效期并实时同步移动端",
+          "page_id": "admin-points",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "adm-pts-redeem-approve",
+          "label": "审核通过/驳回限量周边兑换申请",
+          "page_id": "admin-points",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "adm-pts-ledger",
+          "label": "检索平台青春值发放与消耗记录",
+          "page_id": "admin-points",
+          "slice": "S2",
+          "verified": true
+        },
+        {
+          "id": "adm-ann-publish",
+          "label": "发布新平台公告并实时推送到移动端消息中心",
+          "page_id": "admin-announcements",
+          "slice": "S3",
+          "verified": true
+        },
+        {
+          "id": "adm-ann-archive",
+          "label": "下线过期公告",
+          "page_id": "admin-announcements",
+          "slice": "S3",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-SPEC",
+      "name": "设计规范与全局交互说明",
+      "declared": 2,
+      "verified": 2,
+      "items": [
+        {
+          "id": "spec-tok-copy",
+          "label": "实时读取 design-tokens.json 展示色板/字体/圆角/核心组件并支持复制 Token",
+          "page_id": "spec-design-tokens",
+          "slice": "S0",
+          "verified": true
+        },
+        {
+          "id": "spec-int-preview",
+          "label": "切换演示导航规则、登录/认证拦截、加载/空态/Toast 反馈样板",
+          "page_id": "spec-global-interactions",
+          "slice": "S4",
+          "verified": true
+        }
+      ]
+    }
+  ]
+}

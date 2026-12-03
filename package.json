@@ -1,0 +1,27 @@
+{
+  "name": "xiaoju-school-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:tokens": "node scripts/sync-tokens.mjs",
+    "dev": "pnpm --dir app dev",
+    "typecheck": "pnpm --dir app typecheck",
+    "build": "pnpm --dir app build",
+    "capture:s0": "node scripts/capture.mjs --slice=S0",
+    "capture:s1": "node scripts/capture.mjs --slice=S1",
+    "capture:all": "node scripts/capture.mjs --slice=ALL",
+    "export:report": "node scripts/export-report-assets.mjs",
+    "check:pr01": "node checks/run.mjs PR-01@1 manifest-integrity",
+    "check:pr01:full": "node checks/run.mjs PR-01@1 manifest-integrity-full",
+    "check:pr02": "node checks/run.mjs PR-02@1 state-invariants",
+    "check:pr03": "node checks/run.mjs PR-03@1 waitlist-and-checkin",
+    "check:pr04": "node checks/run.mjs PR-04@1 dual-end-sync",
+    "check:pr05": "node checks/run.mjs PR-05@1 coverage-and-routes",
+    "check:pr06": "node checks/run.mjs PR-06@1 evidence-binding",
+    "check:pr07": "node checks/run.mjs PR-07@1 responsive-layout"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}
