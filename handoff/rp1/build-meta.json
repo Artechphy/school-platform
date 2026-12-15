@@ -1,0 +1,127 @@
+{
+  "build_id": "build-a4dbc1e5d323",
+  "spec_rev": "dbad6540ea87c82c",
+  "dist_hash": "94765f78a8347e96eeeb64a05af1a0e50b44279830befa7dc71debe836f6b532",
+  "capture_provenance": {
+    "method": "chrome-dist"
+  },
+  "slice": "ALL",
+  "zee_rp_commit": "2065bd043074af9d1311327c80197f13ccaa8911",
+  "full_denominator": 72,
+  "bundles": [
+    {
+      "file": "s0-probe.rp1.json",
+      "sha256": "e8977362a7b7e8c22c4a981a1b64a1e576240cda3416d519084cc19614693461",
+      "ok": true,
+      "pages": 4,
+      "captured_states": 8,
+      "prototype_states": 8,
+      "event_widgets": 72,
+      "change_widgets": 0,
+      "nodes": 958,
+      "images": 138,
+      "links": 19,
+      "panel_switches": 38,
+      "wired_interactions": 9,
+      "observable_interactions": 9,
+      "denominator": 72,
+      "unwired": [
+        "m-home-open-search",
+        "m-detail-share",
+        "m-detail-chat",
+        "m-detail-album",
+        "spec-tok-copy"
+      ],
+      "not_observable": [
+        "m-home-open-search",
+        "m-detail-share",
+        "m-detail-chat",
+        "m-detail-album",
+        "spec-tok-copy"
+      ],
+      "errors": []
+    },
+    {
+      "file": "xiaoju-mobile.rp1.json",
+      "sha256": "24bf182408b47d31733886ece3aa2dc24eec57e8f351ce824dea2bc56a28ecef",
+      "ok": true,
+      "pages": 17,
+      "captured_states": 41,
+      "prototype_states": 42,
+      "event_widgets": 466,
+      "change_widgets": 4,
+      "nodes": 3247,
+      "images": 490,
+      "links": 291,
+      "panel_switches": 142,
+      "wired_interactions": 53,
+      "observable_interactions": 53,
+      "denominator": 72,
+      "unwired": [
+        "m-detail-share",
+        "m-rev-org-reply"
+      ],
+      "not_observable": [
+        "m-detail-share",
+        "m-rev-org-reply"
+      ],
+      "errors": []
+    },
+    {
+      "file": "xiaoju-admin.rp1.json",
+      "sha256": "b0662cf83d0b391277930a0abc37ac6216d75d2cc2455b9630851af75bb7c563",
+      "ok": true,
+      "pages": 8,
+      "captured_states": 13,
+      "prototype_states": 13,
+      "event_widgets": 155,
+      "change_widgets": 1,
+      "nodes": 1735,
+      "images": 146,
+      "links": 80,
+      "panel_switches": 48,
+      "wired_interactions": 15,
+      "observable_interactions": 15,
+      "denominator": 72,
+      "unwired": [
+        "adm-dash-charts",
+        "spec-tok-copy"
+      ],
+      "not_observable": [
+        "adm-dash-charts",
+        "spec-tok-copy"
+      ],
+      "errors": []
+    },
+    {
+      "file": "xiaoju-all.rp1.json",
+      "sha256": "a842e86b017ceb557f2ad1f471c0f42cb4b77baa8a57573d1d93e35621af8706",
+      "ok": true,
+      "pages": 25,
+      "captured_states": 54,
+      "prototype_states": 55,
+      "event_widgets": 628,
+      "change_widgets": 5,
+      "nodes": 4987,
+      "images": 636,
+      "links": 378,
+      "panel_switches": 190,
+      "wired_interactions": 68,
+      "observable_interactions": 68,
+      "denominator": 72,
+      "unwired": [
+        "m-detail-share",
+        "m-rev-org-reply",
+        "adm-dash-charts",
+        "spec-tok-copy"
+      ],
+      "not_observable": [
+        "m-detail-share",
+        "m-rev-org-reply",
+        "adm-dash-charts",
+        "spec-tok-copy"
+      ],
+      "errors": []
+    }
+  ]
+}

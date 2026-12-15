@@ -1,0 +1,371 @@
+{
+  "schema_version": "2.0-rule-cache",
+  "target_axure_version": 9,
+  "updated_at": "2026-12-08T00:00:00.000Z",
+  "policies": {
+    "win_font": "Microsoft YaHei",
+    "dialog_occlusion_threshold": 0.65,
+    "auto_raster_risks": [
+      "canvas",
+      "video",
+      "iframe",
+      "chart_container",
+      "complex_gradient",
+      "backdrop_filter",
+      "clip_path",
+      "mix_blend_mode",
+      "complex_transform"
+    ],
+    "visual_diff_thresholds": {
+      "warn_diff_ratio": 0.03,
+      "fail_diff_ratio": 0.08,
+      "tile_size_px": 64,
+      "tile_fail_ratio": 0.12
+    }
+  },
+  "rules": [
+    {
+      "id": "rc-001-collapse-transparent-wrapper",
+      "category": "structure",
+      "priority": 10,
+      "status": "verified",
+      "description": "Collapse transparent single-child box wrappers unless they carry interaction metadata, visual styling, or fidelity risks.",
+      "match": {
+        "kind": "box",
+        "single_child": true,
+        "transparent_unstyled": true,
+        "non_interactive": true,
+        "no_risks": true
+      },
+      "action": {
+        "handler": "collapse_wrapper"
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-002-dialog-occlusion-prune",
+      "category": "overlay",
+      "priority": 15,
+      "status": "verified",
+      "description": "Drop background leaf nodes occluded >= 65% by an opaque open <dialog> and isolate background click events when a modal overlay is active.",
+      "match": {
+        "occluded_by_modal": true
+      },
+      "action": {
+        "handler": "prune_occluded",
+        "params": {
+          "occlusion_ratio": 0.65
+        }
+      },
+      "stats": {
+        "origin": "seeded-from-extract-rp-ir",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-003-divider-hr",
+      "category": "widget",
+      "priority": 20,
+      "status": "verified",
+      "description": "Map <hr> / divider nodes to native RP/1 horizontal or vertical dividers.",
+      "match": {
+        "kind": "divider"
+      },
+      "action": {
+        "handler": "emit_divider"
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-004-raster-img-svg",
+      "category": "media",
+      "priority": 25,
+      "status": "verified",
+      "description": "Map <img> and inline <svg> nodes to 2x PNG raster image widgets using relative assets/<name>.png paths.",
+      "match": {
+        "kind": "image"
+      },
+      "action": {
+        "handler": "emit_image_2x",
+        "params": {
+          "fallback_fill": "#E2E8F0"
+        }
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-005-native-checkable",
+      "category": "form",
+      "priority": 30,
+      "status": "verified",
+      "description": "Map checkbox/radio (including <label>-wrapped controls) to native RP/1 checkbox/radio with page-scoped radio groups.",
+      "match": {
+        "kind_in": ["checkbox", "radio"]
+      },
+      "action": {
+        "handler": "emit_checkable"
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-006-native-combobox",
+      "category": "form",
+      "priority": 35,
+      "status": "verified",
+      "description": "Map <select> elements to native RP/1 combobox controls with options and selectedIndex.",
+      "match": {
+        "kind": "combobox"
+      },
+      "action": {
+        "handler": "emit_combobox"
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-007-native-input-textarea",
+      "category": "form",
+      "priority": 40,
+      "status": "verified",
+      "description": "Map <input> and <textarea> elements to native RP/1 input/textarea controls preserving value, placeholder, border, and change events.",
+      "match": {
+        "kind": "input"
+      },
+      "action": {
+        "handler": "emit_input_or_textarea"
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-008-complex-visual-subtree-raster-fallback",
+      "category": "consistency-fallback",
+      "priority": 42,
+      "status": "verified",
+      "description": "L3 consistency fallback: render unsupported React/CSS visual subtrees (charts, canvas, complex gradients, backdrop-filter, clip-path, mix-blend-mode, transforms) as 2x browser-captured PNGs while preserving transparent interactive hotspot overlays and native form controls on top.",
+      "match": {
+        "has_any_risk": [
+          "canvas",
+          "video",
+          "iframe",
+          "chart_container",
+          "complex_gradient",
+          "backdrop_filter",
+          "clip_path",
+          "mix_blend_mode",
+          "complex_transform"
+        ],
+        "has_subtree_raster": true
+      },
+      "action": {
+        "handler": "emit_subtree_raster_with_hotspots",
+        "params": {
+          "preserve_interactive_hotspots": true,
+          "preserve_native_inputs": true
+        }
+      },
+      "stats": {
+        "origin": "consistency-fallback-v2",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-009-button-ghost-guard",
+      "category": "widget",
+      "priority": 50,
+      "status": "verified",
+      "description": "Map leaf buttons/links to RP/1 button widgets with CJK/ASCII safe width and variant='ghost' when transparent so zee-rp does not inject default primary fill.",
+      "match": {
+        "kind": "button"
+      },
+      "action": {
+        "handler": "emit_button",
+        "params": {
+          "cjk_width_factor": 1.08,
+          "ascii_width_factor": 0.62,
+          "padding_px": 16
+        }
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-010-text-cjk-metrics",
+      "category": "typography",
+      "priority": 55,
+      "status": "verified",
+      "description": "Map leaf text nodes to label/paragraph with Microsoft YaHei CJK/Latin measurement padding, controlled single-line fit before wrap, and negative left-bearing centering for hyphenated Latin tokens.",
+      "match": {
+        "kind_in": ["label", "paragraph"]
+      },
+      "action": {
+        "handler": "emit_text_with_cjk_metrics",
+        "params": {
+          "cjk_bold_factor": 1.15,
+          "cjk_regular_factor": 1.09,
+          "ascii_bold_factor": 0.72,
+          "ascii_regular_factor": 0.66,
+          "padding_px": 12
+        }
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-011-generic-box-modal",
+      "category": "container",
+      "priority": 60,
+      "status": "verified",
+      "description": "Map composite containers and open <dialog> modals to stack-layout RP/1 boxes with borderSides bitmask (left:1, top:2, right:4, bottom:8).",
+      "match": {
+        "kind_in": ["box", "modal"]
+      },
+      "action": {
+        "handler": "emit_box_stack",
+        "params": {
+          "modal_default_fill": "#FFFFFF",
+          "modal_default_radius": 16
+        }
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-012-fixed-bottom-reposition",
+      "category": "layout",
+      "priority": 70,
+      "status": "verified",
+      "description": "Reposition fixed/sticky bottom navigation bars (excluding table cells) sequentially at the bottom of scrollable RP canvases.",
+      "match": {
+        "phase": "layout_post_extract",
+        "fixed_bottom": true,
+        "not_sticky_action": true
+      },
+      "action": {
+        "handler": "reposition_bottom_chrome",
+        "params": {
+          "gap_px": 12
+        }
+      },
+      "stats": {
+        "origin": "seeded-from-extract-rp-ir",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-013-sticky-action-reserve",
+      "category": "layout",
+      "priority": 72,
+      "status": "verified",
+      "description": "Keep primary sticky action bars above the fold by lifting them and reserving an in-flow vertical slot so content does not overlap.",
+      "match": {
+        "phase": "layout_pre_compile",
+        "sticky_action": true
+      },
+      "action": {
+        "handler": "lift_and_reserve_sticky_slot",
+        "params": {
+          "margin_bottom_px": 8,
+          "slot_padding_px": 12
+        }
+      },
+      "stats": {
+        "origin": "seeded-from-compile-rp1",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-014-generic-route-link",
+      "category": "interaction",
+      "priority": 80,
+      "status": "verified",
+      "description": "Wire <a href> elements whose normalized path matches a page route/sample_route/dynamic-route in the current RP/1 bundle.",
+      "match": {
+        "phase": "interaction",
+        "has_href": true
+      },
+      "action": {
+        "handler": "wire_route_link"
+      },
+      "stats": {
+        "origin": "seeded-from-interaction-rules",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-015-generic-tab-state-switch",
+      "category": "interaction",
+      "priority": 82,
+      "status": "verified",
+      "description": "Wire tab triggers (data-*-tab or role=tab with matching state id) to set-panel-state on the page's dynamic panel.",
+      "match": {
+        "phase": "interaction",
+        "has_matching_tab_state": true
+      },
+      "action": {
+        "handler": "wire_panel_state_switch"
+      },
+      "stats": {
+        "origin": "seeded-from-interaction-rules",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "rc-016-modal-close-icon",
+      "category": "interaction",
+      "priority": 84,
+      "status": "verified",
+      "description": "Wire small modal close buttons (<= 48x48 icon button or '关闭'/'取消' inside open <dialog>) to return to the page's default panel state.",
+      "match": {
+        "phase": "interaction",
+        "in_modal": true,
+        "modal_close_trigger": true
+      },
+      "action": {
+        "handler": "wire_modal_close_to_default_state"
+      },
+      "stats": {
+        "origin": "seeded-from-interaction-rules",
+        "verified_runs": 1,
+        "last_verified_at": "2026-12-08T00:00:00.000Z"
+      }
+    }
+  ]
+}

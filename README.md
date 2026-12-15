@@ -20,7 +20,8 @@
 | **推理框架 · 计划层** | `reasoning/acceptance-plan.md` | 独立可重放验收场景（`ACP-01`–`ACP-05`）、三速反馈、汇报纪律与周期末审计协议 | 计划层维护 |
 | **进度与现状日志** | `reasoning/progress-log.md` | 面向人的完成进度表、每轮刷新的当前实建 UML 架构图、踩坑修复与保留的验收证据 | 每切片末更新 |
 | **实现层（待实现会话创建）** | `app/`、`scripts/`、`checks/`、`handoff/`、`report/` | React+Vite+TS+Zustand（`pnpm`）双端应用、Playwright 采集、规则校验脚本与交接包 | 实现会话 |
-| **Windows 端（独立技术栈）** | `axure-win/` | 只读消费 `handoff/`，产出原生 `xiaoju.rp` 与导出巡检 | Windows 端 |
+| **RP/1 编译链（M8）** | `.agent/skills/zee-rp-win-builder/` → `handoff/rp1/` | 由 `app/dist` 编译四个 RP/1 包并离线校验，摘要写入 `build-meta.json` | macOS |
+| **Windows 端（M9）** | `axure-win/` | 只读消费 `handoff/rp1/`，用锁定 zee-rp 生成原生 RP 9 `.rp` 并回写验收记录；计划见 `reasoning/process.md` `S5` | Windows 端 |
 
 ---
 
