@@ -1,7 +1,7 @@
 # 标准层 · 设计与原型文档（Design & Prototype）
 
 > **层属**：推理框架 · 标准层（Design）  
-> **版本**：`v1.1`（已接入响应式前端专项设计 [frontend-design.md](./frontend-design.md)）  
+> **版本**：`v1.2`（已接入响应式前端专项设计 [frontend-design.md](./frontend-design.md)；v1.2 新增 RP/1 编译链 `M8` 与 Windows 原生还原 `M9`，见 §1、§3.2、`DES-07`）  
 > **产物不变量**：每项权威事实的写权可定位；每条状态迁移与失败语义均须守住业务不变量。  
 > **实现边界提示（反过度防御）**：本文档规定的 `PR-01`–`PR-07` **严格止于总体边界**。实现层各组件与内部工具函数必须**信任已通过总体边界的状态与契约，内部坚持 Fail-Fast**，禁止在页面组件内部重复做多层兜底吞错、静默造假态或堆砌冗余校验脚本。
 
@@ -11,7 +11,7 @@
 
 ### 1.1 跨平台与双端组件依赖图
 
-本图划定两类不可跨越的写权边界：① **macOS 研发/采集侧与 Windows 还原侧单向交接**；② **移动端 `/m/*` 与管理后台 `/admin/*` 共用同一权威领域状态引擎（Store）**。
+本图划定三类不可跨越的写权边界：① **macOS 研发/采集侧与 Windows 还原侧单向交接**；② **移动端 `/m/*` 与管理后台 `/admin/*` 共用同一权威领域状态引擎（Store）**；③ **Windows 只消费 `M8` 编译出的 RP/1 包，不再直接解读 `manifest.json` 自行还原**（v1.2 起）。
 
 ```mermaid
 flowchart LR
@@ -28,12 +28,18 @@ flowchart LR
         Checks["M6: 规则校验 checks/run.mjs"]
     end
 
+    subgraph MacRP["macOS 唯一写权：RP/1 编译链（v1.2）"]
+        Compiler["M8: RP/1 编译器\n(app/dist 采集 IR → 规则映射 → 离线校验)"]
+    end
+
     subgraph Handoff["GitHub 单向契约包（macOS 写 / Windows 只读）"]
         Pkg["handoff/ (manifest + screenshots + assets + checklist)"]
+        RP1["handoff/rp1/ (4 个 RP/1 包 + 相对 PNG + build-meta + 验收清单)"]
     end
 
     subgraph WinSide["Windows 唯一写权（独立技术栈）"]
-        RP["axure-win/ (xiaoju.rp + verification)"]
+        WinBuild["M9: RP 9 原生编译与验收\n(锁定 zee-rp + 空白模板门禁)"]
+        RP["axure-win/ (template + build + verification)"]
     end
 
     RSpec -. "编号与版本锚定" .-> Specs
@@ -48,7 +54,12 @@ flowchart LR
     Scripts --> Pkg
     Store --> Checks
     Pkg --> Checks
-    Pkg --> RP
+    Mobile --> Compiler
+    Admin --> Compiler
+    Specs --> Compiler
+    Compiler --> RP1
+    RP1 --> WinBuild
+    WinBuild --> RP
 ```
 
 ### 1.2 写权归属表
@@ -58,8 +69,9 @@ flowchart LR
 | 业务语义、UML、规则定义 | `reasoning/*.md` | 全体人与 Agent | 在代码或脚本旁另写一份可独立修改的规则副本 |
 | 路由树、Design Tokens、状态枚举 | `specs/*.json`（锚定 `design_ref`） | `app/`、`scripts/`、`checks/`、`report/` | 在页面组件或测试里硬编码第二套路由名、色值或状态名 |
 | 领域状态（用户/活动/票券/候补/积分/通知/规则） | `M2: store-domain`（统一 Action 入口） | `M3: mobile-ui`、`M4: admin-ui`、`M6: rule-checks` | UI 页面直接修改 `localStorage` 或绕过 Action 拼接伪造票券/流水 |
-| 跨平台交接包 `handoff/` | `M5: capture-scripts`（macOS） | `M6: rule-checks`、Windows 还原端 | Windows 侧反向篡改 `handoff/`；手工 PS 改截图绕过构建绑定 |
-| 原生 `.rp` 文件与导出巡检 | Windows `axure-win/` | 最终评分交付与人机验收 | macOS 侧臆造未在 RP 9 打开验证的 `.rp` 成品 |
+| 跨平台交接包 `handoff/`（`manifest`、`screenshots`、`assets`、`checklist`） | `M5: capture-scripts`（macOS） | `M6: rule-checks`、`M8: rp1-compiler` | Windows 侧反向篡改 `handoff/`；手工 PS 改截图绕过构建绑定 |
+| RP/1 编译产物 `handoff/rp-ir.json`、`handoff/assets-raster/`、`handoff/rp1/` | `M8: rp1-compiler`（macOS） | `M9: win-rp9-build`、人工抽检 | 手改 RP/1 JSON 或 PNG 后不更新 `build-meta.json` 摘要；Windows 侧就地修补 RP/1 |
+| 原生 `.rp` 文件、空白模板与 Windows 验收记录 | `M9: win-rp9-build`（Windows `axure-win/`） | 最终评分交付与人机验收 | macOS 侧臆造未在 RP 9 打开验证的 `.rp` 成品；在 Axure 中手改后不回写差异记录 |
 
 ### 1.3 响应式纯净视口采集隔离设计（`DES-02 v1`）
 
@@ -239,6 +251,33 @@ macOS 侧 `M5: capture-scripts` 必须输出确定性交接包 `handoff/`，供 
 - 静态资源：`handoff/assets/...`，`manifest.json` 内所有路径必须为**相对 POSIX 路径**（严禁 `http://`、`https://`、`file://`、`/` 开头或 `\` 反斜杠）；
 - 验收清单：`handoff/acceptance-checklist.json`，按 8 大模块逐项记录动态交互项（总分母必须直接读取 `specs/ia-routes.json` 中的声明数，动态交互覆盖率 = 已验证可交互项 / 声明总交互项，硬底线 `≥ 0.90`）。
 
+
+### 3.2 RP/1 编译包与 Windows 原生还原契约（`DES-07 v1`，v1.2 新增）
+
+`manifest.json` 仍是采集事实源，但 Windows 端不再从它手工还原。`M8` 把同一构建编译成 RP/1，`M9` 只做编译、打开和验收。
+
+```mermaid
+flowchart LR
+    Dist["app/dist + specs"] --> IR["采集 IR\n(坐标/样式/交互/栅格)"]
+    IR --> RP1["RP/1 四包\nS0 探针 · 移动 · 后台 · 全量"]
+    RP1 --> Val["离线校验\n页数 · 态数 · 可观察交互 ≥90%"]
+    Val --> Meta["build-meta\n摘要 · 构建绑定 · 锁定引擎版本"]
+    Meta -- "Git 单向同步" --> Gate["Windows 入口门禁\n摘要 · 引擎版本 · 模板 · 文件头"]
+    Gate --> Gen["原生生成 .rp"]
+    Gen --> Open["RP 9 打开 · 预览 · 保存重开"]
+    Open --> Rec["验收记录回写 axure-win/verification"]
+```
+
+| 约束 | 内容 | 失效时 |
+| --- | --- | --- |
+| 构建绑定 | RP/1 包、IR 与 `build_id`、`spec_rev`、`app/dist` 摘要三者一致；任一变动必须重新编译整套 | Windows 入口拒绝，回 macOS 重编 |
+| 字节稳定 | RP/1 与 `build-meta.json` 跨平台同步时按字节保持，不做换行转换 | 摘要不符，入口拒绝 |
+| 引擎锁定 | 编译引擎固定为同一提交的干净检出 | 入口拒绝，换回锁定提交 |
+| 模板门禁 | 原生 RP 9 保存的单页零元件模板，页名精确为 `Page 1`，文件头为 RP 9 | 入口拒绝；合成模板只作诊断 |
+| 先探针后全量 | S0 探针在 RP 9 打开、预览、保存重开全部通过后，才生成全量 | 停在 S0，按 §3 反例格式上报 |
+| 分母不变 | 全量可观察交互分母恒为 72，未接线项列入清单而非删除 | 视为 Goodhart 违规 |
+| 证据分层 | 离线校验和逆向预览只是前置证据；原生打开、交互触发与保存重开才算 Windows 验收 | 不得把前置证据记为已验收 |
+
 ---
 
 ## 4. 项目总体防御性边界规则（`PR-01 v1` – `PR-07 v1`）
@@ -272,7 +311,7 @@ macOS 侧 `M5: capture-scripts` 必须输出确定性交接包 `handoff/`，供 
 
 ## 5. 模块职责切分表（周期末审计重构计数口径）
 
-为执行 v0.3.1 第 4.4 节“**单次根因涉及 ≥3 个模块联动修改即触发系统性重构**”，本项目唯一模块计数口径按以下 **7 个职责边界** 计算（同模块内拆多文件或改测试不另计模块）：
+为执行 v0.3.1 第 4.4 节“**单次根因涉及 ≥3 个模块联动修改即触发系统性重构**”，本项目唯一模块计数口径按以下 **9 个职责边界** 计算（v1.2 由 7 个扩为 9 个）（同模块内拆多文件或改测试不另计模块）：
 
 | 模块编号 | 职责边界 | 对应目录 |
 | --- | --- | --- |
@@ -283,6 +322,8 @@ macOS 侧 `M5: capture-scripts` 必须输出确定性交接包 `handoff/`，供 
 | `M5` | Playwright 多状态采集与 `handoff/` 导出器 | `scripts/` |
 | `M6` | 规则引用校验器（`PR-01`–`PR-07`） | `checks/` |
 | `M7` | 报告同源导出器（XMind 源数据、规范展示页、截图索引） | `report/` + `app/src/spec-views/` |
+| `M8` | RP/1 编译链：采集 IR、规则映射、离线校验与逆向预览（macOS） | `.agent/skills/zee-rp-win-builder/` → `handoff/rp-ir.json`、`handoff/assets-raster/`、`handoff/rp1/` |
+| `M9` | Windows 原生 RP 9 编译、打开验收与交付记录 | `build-win-rp9.ps1` → `axure-win/` |
 
 ---
 
@@ -296,3 +337,4 @@ macOS 侧 `M5: capture-scripts` 必须输出确定性交接包 `handoff/`，供 
 | `DES-04/v1` · 承 `REQ-04/07`，守退票递补总数守恒与信用优先级排序不变量 · `M2` 原子事务写票券与候补队列，允许调整通知文案模板 · 见 §2.2 时序图与 `PR-03` · 前提：单线程本地原子更新；若引入并发异步队列则需加乐观锁 |
 | `DES-05/v1` · 承 `REQ-02/05/06`，守活动取消零有效票残留与批量退款一致性不变量 · `M2` 一次事务关闭活动并批量结算票券与通知 · 见 §2.3 时序图与 `PR-02` · 前提：单次取消同步结算；若未来改异步批处理则需引入补偿态 |
 | `DES-06/v1` · 承 `REQ-10`，守 `handoff/` 确定性解析与构建绑定不变量 · `M5` 唯一产出 `handoff/`，允许新增非破坏性扩展字段 · 见 §3.1 Schema 与 `PR-01/05/06` · 前提：Windows 端消费本版 Schema；若 Windows 还原器变更字段要求须按 B 级升版 |
+| `DES-07/v1` · 承 `REQ-09/10`，守 RP/1 与构建字节一致、先探针后全量、全量分母 72 不变量 · `M8` 独写 `handoff/rp1`，`M9` 独写 `axure-win`，允许调整映射规则但须重编整套并更新摘要 · 见 §3.2 · 前提：编译引擎锁定提交可取得且 Windows 有原生 RP 9；若引擎升级或改用 RP 10/11 按 C 级升版 |

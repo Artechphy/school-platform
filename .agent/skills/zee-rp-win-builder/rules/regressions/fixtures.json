@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0-rule-regressions",
+  "cases": [
+    {
+      "name": "transparent-single-child-wrapper-collapses",
+      "ir_node": {
+        "kind": "box",
+        "tag": "DIV",
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 40,
+        "meta": {},
+        "children": [
+          {
+            "kind": "label",
+            "tag": "SPAN",
+            "x": 8,
+            "y": 8,
+            "w": 120,
+            "h": 24,
+            "text": "标题文本",
+            "color": "#0F172A",
+            "fontSize": 14,
+            "meta": {}
+          }
+        ]
+      },
+      "expect": {
+        "type": "label",
+        "rule_ids_include": ["rc-001-collapse-transparent-wrapper", "rc-010-text-cjk-metrics"]
+      }
+    },
+    {
+      "name": "transparent-button-gets-ghost-variant",
+      "ir_node": {
+        "kind": "button",
+        "tag": "BUTTON",
+        "x": 10,
+        "y": 10,
+        "w": 80,
+        "h": 32,
+        "text": "取消",
+        "color": "#334155",
+        "fontSize": 14,
+        "meta": {}
+      },
+      "expect": {
+        "type": "button",
+        "variant": "ghost",
+        "rule_ids_include": ["rc-009-button-ghost-guard"]
+      }
+    },
+    {
+      "name": "complex-visual-subtree-with-raster-preserves-hotspot",
+      "ir_node": {
+        "kind": "box",
+        "tag": "DIV",
+        "x": 16,
+        "y": 100,
+        "w": 320,
+        "h": 180,
+        "risks": ["chart_container", "complex_gradient"],
+        "subtreeRasterAsset": "assets-raster/subtree-demo123456.png",
+        "meta": {},
+        "children": [
+          {
+            "kind": "button",
+            "tag": "BUTTON",
+            "x": 220,
+            "y": 120,
+            "w": 96,
+            "h": 32,
+            "text": "查看详情",
+            "meta": { "href": "/detail" }
+          }
+        ]
+      },
+      "bundle_pages": ["detail"],
+      "ia_routes": { "pages": [{ "page_id": "detail", "route": "/detail", "capture_states": ["default"], "interactions": [] }] },
+      "expect": {
+        "type": "box",
+        "has_child_type": "image",
+        "has_interactive_hotspot": true,
+        "rule_ids_include": ["rc-008-complex-visual-subtree-raster-fallback"]
+      }
+    },
+    {
+      "name": "complex-visual-without-raster-flags-unmatched",
+      "ir_node": {
+        "kind": "box",
+        "tag": "DIV",
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 150,
+        "fill": "#FFFFFF",
+        "risks": ["backdrop_filter", "complex_gradient"],
+        "meta": {},
+        "children": []
+      },
+      "expect": {
+        "type": "box",
+        "unmatched_count_min": 1
+      }
+    },
+    {
+      "name": "hyphenated-latin-token-centers-for-negative-bearing",
+      "ir_node": {
+        "kind": "label",
+        "tag": "CODE",
+        "x": 12,
+        "y": 12,
+        "w": 160,
+        "h": 22,
+        "text": "color-primary-500",
+        "fontSize": 13,
+        "color": "#1E293B",
+        "meta": {}
+      },
+      "expect": {
+        "type": "label",
+        "align": "center",
+        "rule_ids_include": ["rc-010-text-cjk-metrics"]
+      }
+    }
+  ]
+}

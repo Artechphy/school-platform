@@ -1,0 +1,6 @@
+# Cross-platform handoff must stay byte-identical: build-win-rp9.ps1 verifies SHA-256 from build-meta.json.
+handoff/** -text
+*.png binary
+*.rp binary
+# PowerShell scripts keep CRLF on Windows checkouts.
+*.ps1 text eol=crlf
