@@ -20,3 +20,6 @@ test-results/
 # Axure temporary files
 axure-win/build/*.rp~
 axure-win/verification/html-export/
+
+# Windows deliverables (course report with personal details, nested git repo): keep local only
+windows-comp/

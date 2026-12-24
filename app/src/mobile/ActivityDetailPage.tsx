@@ -27,6 +27,7 @@ import { Button } from '../components/primitives/Button';
 import { ModalDialog } from '../components/primitives/ModalDialog';
 import { PopoverPanel } from '../components/primitives/PopoverPanel';
 import { Toast } from '../components/primitives/Toast';
+import { rpBind, rpKey, rpState, rpTierKey } from '../components/rp';
 
 export function ActivityDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -55,6 +56,8 @@ export function ActivityDetailPage() {
     waitlist.filter((w) => w.activityId === activity.id && w.status === 'waitlisted'),
   );
   const userWaitlistRank = activeWaitlist.findIndex((w) => w.userId === currentUser.id);
+  const cancelled = activity.status === 'cancelled';
+  const varKey = rpKey(activity.id);
 
   const handlePrimaryRegister = () => {
     if (currentUser.banned) {
@@ -87,7 +90,7 @@ export function ActivityDetailPage() {
             size="sm"
             onClick={() => navigate(getRouteByPageId('m-home'))}
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} strokeWidth={1.75} />
             <span>返回首页</span>
           </Button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -95,12 +98,13 @@ export function ActivityDetailPage() {
               variant="secondary"
               size="sm"
               data-interaction-id="m-detail-favorite"
+              {...rpState(`fav_${varKey}`, isFavorited ? 1 : 0)}
               onClick={() => {
                 const res = toggleFavorite(activity.id);
                 setToastMsg(res.message);
               }}
             >
-              <Heart size={16} fill={isFavorited ? 'currentColor' : 'none'} />
+              <Heart size={16} strokeWidth={1.75} fill={isFavorited ? 'currentColor' : 'none'} />
               <span>{isFavorited ? '已收藏' : '收藏'}</span>
             </Button>
             <button
@@ -109,7 +113,7 @@ export function ActivityDetailPage() {
               popoverTarget="detail-share-popover"
               data-interaction-id="m-detail-share"
             >
-              <Share2 size={16} />
+              <Share2 size={16} strokeWidth={1.75} />
               <span>分享</span>
             </button>
           </div>
@@ -125,24 +129,26 @@ export function ActivityDetailPage() {
               <section className="xj-card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <Badge tone="blue">{activity.category}</Badge>
-                  <ActivityStatusTag status={activity.status} />
-                  {full ? <Badge tone="orange">名额已满 · 候补 {activeWaitlist.length} 人</Badge> : null}
+                  <span style={{ display: 'inline-flex' }} {...rpState(`live_${varKey}`, cancelled ? 0 : 1)}>
+                    <ActivityStatusTag status={activity.status} />
+                  </span>
+                  {full ? <Badge tone="orange"><span {...rpBind(`queue_${varKey}`, activeWaitlist.length)}>名额已满 · 候补 {activeWaitlist.length} 人</span></Badge> : null}
                 </div>
                 <h1 className="xj-heading-1">{activity.title}</h1>
                 <p className="xj-caption">{activity.summary}</p>
 
                 <div className="xj-meta-list">
                   <div className="xj-meta-item">
-                    <Calendar size={16} />
+                    <Calendar size={14} strokeWidth={1.75} className="xj-meta-icon" />
                     <span>{activity.startTime} — {activity.endTime}</span>
                   </div>
                   <div className="xj-meta-item">
-                    <MapPin size={16} />
+                    <MapPin size={14} strokeWidth={1.75} className="xj-meta-icon" />
                     <span>{activity.location}</span>
                   </div>
                   <div className="xj-meta-item">
-                    <Users size={16} />
-                    <span>主办方：{activity.organizerName} · 已报名 {occupied}/{totalQuota}</span>
+                    <Users size={14} strokeWidth={1.75} className="xj-meta-icon" />
+                    <span {...rpBind(`occ_${varKey}`, occupied)}>已报名 {occupied}/{totalQuota} · 主办方：{activity.organizerName}</span>
                   </div>
                 </div>
               </section>
@@ -158,7 +164,7 @@ export function ActivityDetailPage() {
                         <div>
                           <div className="xj-heading-3">{tier.name}</div>
                           <div className="xj-caption">
-                            余量 {Math.max(0, tier.quota - tierUsed)}/{tier.quota} · 每人限购 {tier.limitPerUser} 张
+                            余量 <span {...rpBind(`tier_left_${rpTierKey(tier.id)}`, Math.max(0, tier.quota - tierUsed))}>{Math.max(0, tier.quota - tierUsed)}</span>/{tier.quota} · 每人限购 {tier.limitPerUser} 张
                           </div>
                         </div>
                         <Badge tone={tier.price === 0 ? 'success' : 'gold'}>
@@ -185,9 +191,10 @@ export function ActivityDetailPage() {
                       variant="ghost"
                       size="sm"
                       data-interaction-id="m-detail-album"
+                      {...rpState('album_open', albumExpanded ? 1 : 0)}
                       onClick={() => setAlbumExpanded((v) => !v)}
                     >
-                      <Sparkles size={15} />
+                      <Sparkles size={15} strokeWidth={1.75} />
                       <span>{albumExpanded ? '收起相册' : '展开相册'}</span>
                     </Button>
                   </div>
@@ -202,7 +209,7 @@ export function ActivityDetailPage() {
                 </div>
 
                 {albumExpanded ? (
-                  <div className="xj-album-grid">
+                  <div className="xj-album-grid" {...rpState('album_open', 1)}>
                     {activity.highlightPhotos.length > 0 ? (
                       activity.highlightPhotos.map((photo) => (
                         <figure key={photo.id} className="xj-album-item" data-widget-type="card">
@@ -220,23 +227,34 @@ export function ActivityDetailPage() {
               </section>
             </div>
 
-            <aside className="xj-detail-sticky-bar" aria-label="报名与候补行动区">
+            <aside className="xj-detail-sticky-bar" aria-label="报名与候补行动区" {...rpState(`live_${varKey}`, cancelled ? 0 : 1)}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minInlineSize: 0 }}>
-                <span className="xj-heading-3">
-                  {full
+                <span
+                  className="xj-heading-3"
+                  {...(full && !cancelled ? rpState(`wait_${varKey}`, userWaitlistRank >= 0 ? 1 : 0) : {})}
+                  {...(!full && !cancelled ? rpBind(`left_${varKey}`, Math.max(0, totalQuota - occupied)) : {})}
+                >
+                  {cancelled
+                    ? '活动已取消，报名关闭'
+                    : full
                     ? userWaitlistRank >= 0
                       ? `候补排第 ${userWaitlistRank + 1} 位`
-                      : `当前满员（候补 ${activeWaitlist.length} 人）`
+                      : <span {...rpBind(`queue_${varKey}`, activeWaitlist.length)}>当前满员（候补 {activeWaitlist.length} 人）</span>
                     : `剩余 ${Math.max(0, totalQuota - occupied)} 个名额`}
                 </span>
-                <span className="xj-caption">
-                  {currentUser.verified
-                    ? `当前身份：${currentUser.name}（信用 ${currentUser.creditScore}）`
-                    : '未完成学生认证，报名前需核验'}
+                <span className="xj-caption" {...rpState('user_verified', currentUser.verified ? 1 : 0)}>
+                  {currentUser.verified ? (
+                    <>
+                      <span {...rpBind('user_name', currentUser.name)}>当前身份：{currentUser.name}</span>
+                      <span {...rpBind('credit_score', currentUser.creditScore)}> · 信用 {currentUser.creditScore}</span>
+                    </>
+                  ) : (
+                    '未完成学生认证，报名前需核验'
+                  )}
                 </span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="xj-detail-sticky-bar__actions">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -250,15 +268,20 @@ export function ActivityDetailPage() {
                     navigate(`/m/messages/chat/${res.threadId}`);
                   }}
                 >
-                  <MessageSquare size={16} />
+                  <MessageSquare size={16} strokeWidth={1.75} />
                   <span>私信</span>
                 </Button>
 
-                {full ? (
+                {cancelled ? (
+                  <Button variant="secondary" disabled>
+                    活动已取消
+                  </Button>
+                ) : full ? (
                   <Button
                     variant="accent"
                     primaryAction
                     data-interaction-id="m-detail-waitlist"
+                    {...rpState(`wait_${varKey}`, userWaitlistRank >= 0 ? 1 : 0)}
                     onClick={handleJoinWaitlist}
                   >
                     {userWaitlistRank >= 0 ? '已入候补队列' : '加入候补'}
@@ -300,7 +323,7 @@ export function ActivityDetailPage() {
           }
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <ShieldAlert size={22} color="var(--color-brand-accent)" />
+            <ShieldAlert size={22} strokeWidth={1.75} color="var(--color-brand-accent)" />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <p>
                 当前账号 <strong>{currentUser.name}</strong> 尚未通过校园身份审核，按平台规则拦截报名/候补写入。
@@ -313,7 +336,7 @@ export function ActivityDetailPage() {
         </ModalDialog>
 
         <PopoverPanel id="detail-share-popover" title="分享校园活动">
-          <p className="xj-caption">选择模拟分享渠道或生成活动邀请海报：</p>
+          <p className="xj-caption">选择分享渠道，或生成活动邀请海报：</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
             {['微信好友', '朋友圈', 'QQ 空间', '生成海报卡片'].map((channel) => (
               <Button

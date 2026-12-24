@@ -9,14 +9,16 @@ import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
 import { ModalDialog } from '../components/primitives/ModalDialog';
 import { Toast } from '../components/primitives/Toast';
+import { rpOption } from '../components/rp';
 
 const CATEGORIES = ['演出', '讲座', '比赛', '聚会', '运动', '志愿'] as const;
 const COVER_OPTIONS = [
-  { label: '舞台演出', src: '/assets/covers/cover-singer.svg' },
-  { label: '外拍沙龙', src: '/assets/covers/cover-photo.svg' },
-  { label: '科技讲座', src: '/assets/covers/cover-ai-talk.svg' },
-  { label: '极客竞赛', src: '/assets/covers/cover-hackathon.svg' },
-  { label: '校园运动', src: '/assets/covers/cover-marathon.svg' },
+  { label: '舞台演出', src: '/assets/covers/cover-singer.jpg' },
+  { label: '外拍沙龙', src: '/assets/covers/cover-photo.jpg' },
+  { label: '科技讲座', src: '/assets/covers/cover-ai-talk.jpg' },
+  { label: '极客竞赛', src: '/assets/covers/cover-hackathon.jpg' },
+  { label: '校园运动', src: '/assets/covers/cover-marathon.jpg' },
+  { label: '志愿公益', src: '/assets/covers/cover-cat.jpg' },
 ];
 
 type DraftTier = Omit<TicketTier, 'id'> & { tempId: string };
@@ -35,7 +37,7 @@ export function OrgPublishPage() {
 
   const [title, setTitle] = useState('春日草坪音乐与光影交流夜');
   const [category, setCategory] = useState<string>('演出');
-  const [cover, setCover] = useState('/assets/covers/cover-singer.svg');
+  const [cover, setCover] = useState('/assets/covers/cover-singer.jpg');
   const [startTime, setStartTime] = useState('2026-12-24 18:30');
   const [endTime, setEndTime] = useState('2026-12-24 21:00');
   const [locationType, setLocationType] = useState<Activity['locationType']>('campus');
@@ -115,7 +117,7 @@ export function OrgPublishPage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
           <Button variant="ghost" size="sm" onClick={() => navigate(getRouteByPageId('m-org-dashboard'))}>
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} strokeWidth={1.75} />
             <span>返回组织工作台</span>
           </Button>
           <Badge tone={tiers.length > 1 ? 'blue' : 'neutral'}>
@@ -127,12 +129,12 @@ export function OrgPublishPage() {
 
         {!currentUser.verified || currentUser.banned ? (
           <div className="xj-alert xj-alert--danger" role="alert" data-publish-guard="blocked">
-            <ShieldAlert size={20} style={{ flexShrink: 0 }} />
+            <ShieldAlert size={20} strokeWidth={1.75} style={{ flexShrink: 0 }} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <strong>
                 {currentUser.banned
                   ? '账号已被封禁，禁止创建或提交活动'
-                  : '未通过身份/组织资质认证，提交将被全局守卫拦截'}
+                  : '完成身份或组织资质认证后才能发布活动'}
               </strong>
               {!currentUser.verified && !currentUser.banned ? (
                 <div>
@@ -154,8 +156,8 @@ export function OrgPublishPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <strong>
                 {createdInfo.mode === 'draft'
-                  ? `已保存草稿（${createdInfo.id}），仅组织者本人可见`
-                  : `已提交后台审核（${createdInfo.id}），管理员审过前不会曝光到学生首页`}
+                  ? `草稿已保存，仅你自己可见`
+                  : `已提交审核，通过后将展示在首页`}
               </strong>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <Button
@@ -168,9 +170,9 @@ export function OrgPublishPage() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => navigate(getRouteByPageId('admin-activities'))}
+                  onClick={() => navigate(getRouteByPageId('m-messages'))}
                 >
-                  前往后台审核页
+                  查看审核进度
                 </Button>
               </div>
             </div>
@@ -311,7 +313,7 @@ export function OrgPublishPage() {
             </div>
 
             <div className="xj-field">
-              <span className="xj-field__label">选择活动封面图（本地矢量资源）</span>
+              <span className="xj-field__label">选择活动封面图</span>
               <div className="xj-cover-picker">
                 {COVER_OPTIONS.map((item) => (
                   <button
@@ -319,6 +321,7 @@ export function OrgPublishPage() {
                     type="button"
                     className="xj-cover-option"
                     aria-pressed={cover === item.src}
+                    {...rpOption('pub_cover', COVER_OPTIONS.indexOf(item) + 1)}
                     onClick={() => setCover(item.src)}
                   >
                     <img src={item.src} alt={item.label} />
@@ -347,14 +350,14 @@ export function OrgPublishPage() {
             <legend>多票种与单人限购配置</legend>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-              <span className="xj-caption">支持配置免费票、早鸟票、普通票及各自库存和限购数</span>
+              <span className="xj-caption">可设置免费票、早鸟票、普通票及库存与限购</span>
               <Button
                 variant="secondary"
                 size="sm"
                 data-interaction-id="m-pub-tiers"
                 onClick={handleAddTier}
               >
-                <Plus size={15} />
+                <Plus size={15} strokeWidth={1.75} />
                 <span>添加票种</span>
               </Button>
             </div>
@@ -375,7 +378,7 @@ export function OrgPublishPage() {
                         aria-label={`删除票种 ${tier.name}`}
                         onClick={() => setTiers((prev) => prev.filter((item) => item.tempId !== tier.tempId))}
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={15} strokeWidth={1.75} />
                         <span>删除</span>
                       </Button>
                     ) : null}
@@ -438,8 +441,8 @@ export function OrgPublishPage() {
               data-interaction-id="m-pub-draft"
               onClick={() => handleSave('draft')}
             >
-              <Save size={16} />
-              <span>保存草稿（仅自己可见）</span>
+              <Save size={16} strokeWidth={1.75} />
+              <span>保存草稿</span>
             </Button>
             <Button
               type="submit"
@@ -447,8 +450,8 @@ export function OrgPublishPage() {
               primaryAction
               data-interaction-id="m-pub-submit"
             >
-              <Send size={16} />
-              <span>提交后台审核</span>
+              <Send size={16} strokeWidth={1.75} />
+              <span>提交审核</span>
             </Button>
           </div>
         </form>
@@ -475,7 +478,7 @@ export function OrgPublishPage() {
           }
         >
           <p>
-            当前账号 <strong>{currentUser.name}</strong> 尚未通过资质认证，依据平台规则禁止保存草稿或发布活动。
+            当前账号 <strong>{currentUser.name}</strong> 尚未通过资质认证，认证通过后即可保存草稿与发布活动。
           </p>
         </ModalDialog>
 

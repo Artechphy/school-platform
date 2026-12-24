@@ -6,6 +6,7 @@ import { AppShell } from '../components/shell/AppShell';
 import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
 import { Toast } from '../components/primitives/Toast';
+import { rpBind, rpKey, rpList, rpListItem, rpState } from '../components/rp';
 
 type MessageTab = 'notifications' | 'chats' | 'announcements';
 
@@ -66,26 +67,29 @@ export function MessagesPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h1 className="xj-heading-1">消息与通知中心</h1>
-              <Badge tone={totalUnread > 0 ? 'danger' : 'success'}>
-                <span data-messages-unread-total={totalUnread}>
-                  {totalUnread > 0 ? `${totalUnread} 条未读` : '全部已读'}
-                </span>
-              </Badge>
+              <span style={{ display: 'inline-flex' }} {...rpState('has_unread', totalUnread > 0 ? 1 : 0)}>
+                <Badge tone={totalUnread > 0 ? 'danger' : 'success'}>
+                  <span data-messages-unread-total={totalUnread} {...rpBind('unread_total', totalUnread)}>
+                    {totalUnread > 0 ? `${totalUnread} 条未读` : '全部已读'}
+                  </span>
+                </Badge>
+              </span>
             </div>
-            <p className="xj-caption">聚合业务动态通知、组织者站内私信与平台系统公告</p>
+            <p className="xj-caption">报名动态、组织者私信与平台公告都在这里</p>
           </div>
           <Button
             variant="secondary"
             size="sm"
             data-interaction-id="m-msg-read"
             data-mark-all-read="true"
+            {...rpState('has_unread', totalUnread > 0 ? 1 : 0)}
             disabled={totalUnread === 0}
             onClick={() => {
               const res = markAllNotificationsRead('all');
               setToastMsg(res.message);
             }}
           >
-            <CheckCheck size={16} />
+            <CheckCheck size={16} strokeWidth={1.75} />
             <span>全部标为已读</span>
           </Button>
         </section>
@@ -100,7 +104,7 @@ export function MessagesPage() {
             data-msg-tab="notifications"
             onClick={() => setTab('notifications')}
           >
-            业务通知 ({unreadBizCount}/{businessNotifs.length})
+            业务通知<span {...rpBind('unread_business', unreadBizCount)}> {unreadBizCount} 未读</span>
           </button>
           <button
             type="button"
@@ -111,7 +115,7 @@ export function MessagesPage() {
             data-msg-tab="chats"
             onClick={() => setTab('chats')}
           >
-            站内私信 ({unreadChatCount}/{myThreads.length})
+            站内私信<span {...rpBind('unread_chat', unreadChatCount)}> {unreadChatCount} 未读</span>
           </button>
           <button
             type="button"
@@ -122,7 +126,7 @@ export function MessagesPage() {
             data-msg-tab="announcements"
             onClick={() => setTab('announcements')}
           >
-            系统公告 ({unreadAnnCount}/{publishedAnnouncements.length})
+            系统公告<span {...rpBind('unread_ann', unreadAnnCount)}> {unreadAnnCount} 未读</span>
           </button>
         </div>
 
@@ -131,12 +135,13 @@ export function MessagesPage() {
             {businessNotifs.length === 0 ? (
               <div className="xj-card" style={{ padding: '24px', textAlign: 'center' }}>
                 <p className="xj-heading-3">暂无业务状态通知</p>
-                <p className="xj-caption">报名、退票、候补递补、核销与审核状态更新均会在此实时送达。</p>
+                <p className="xj-caption">报名、退票、候补递补、核销与审核状态更新都会在这里通知你。</p>
               </div>
             ) : (
               businessNotifs.map((item) => (
                 <article
                   key={item.id}
+                  {...rpState('unread_business', item.read ? 0 : 1)}
                   className="xj-card"
                   style={{
                     padding: '16px',
@@ -148,7 +153,7 @@ export function MessagesPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Bell size={16} color={item.read ? 'var(--color-text-muted)' : 'var(--color-brand-primary)'} />
+                      <Bell size={16} strokeWidth={1.75} color={item.read ? 'var(--color-text-muted)' : 'var(--color-brand-primary)'} />
                       <h2 className="xj-heading-3">{item.title}</h2>
                     </div>
                     <Badge tone={item.read ? 'neutral' : 'danger'}>
@@ -202,13 +207,14 @@ export function MessagesPage() {
                     className="xj-thread-item"
                     data-interaction-id="m-msg-open-chat"
                     data-thread-id={thread.id}
+                    {...rpState('unread_chat', threadUnread)}
                     onClick={() => navigate(`/m/messages/chat/${thread.id}`)}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minInlineSize: 0 }}>
-                        <MessageSquare size={16} color="var(--color-brand-primary)" />
+                        <MessageSquare size={16} strokeWidth={1.75} color="var(--color-brand-primary)" />
                         <strong className="xj-heading-3" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {peer?.name ?? peerId}
+                          {peer?.name ?? '校园组织'}
                         </strong>
                       </div>
                       {threadUnread > 0 ? (
@@ -220,6 +226,7 @@ export function MessagesPage() {
                     <div className="xj-caption">关联活动：{thread.activityTitle}</div>
                     <p
                       className="xj-caption"
+                      {...rpBind('chat_preview', latestMsg ? `${latestMsg.senderName}：${latestMsg.content}` : '')}
                       style={{
                         color: 'var(--color-text-primary)',
                         overflow: 'hidden',
@@ -237,9 +244,9 @@ export function MessagesPage() {
         ) : null}
 
         {tab === 'announcements' ? (
-          <section className="xj-page-stack" role="tabpanel" aria-label="平台系统公告列表">
+          <section className="xj-page-stack" role="tabpanel" aria-label="平台系统公告列表" {...rpList('announcements')}>
             {publishedAnnouncements.length === 0 ? (
-              <div className="xj-card" style={{ padding: '24px', textAlign: 'center' }}>
+              <div data-rp-empty="announcements" className="xj-card" style={{ padding: '24px', textAlign: 'center' }}>
                 <p className="xj-heading-3">当前暂无在线系统公告</p>
               </div>
             ) : (
@@ -252,6 +259,8 @@ export function MessagesPage() {
                     key={ann.id}
                     className="xj-card"
                     data-announcement-id={ann.id}
+                    {...rpListItem(rpKey(ann.id))}
+                    {...rpState(`annread_${rpKey(ann.id)}`, isUnread ? 1 : 0)}
                     style={{
                       padding: '16px',
                       display: 'flex',
@@ -262,13 +271,15 @@ export function MessagesPage() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Megaphone size={16} color="var(--color-brand-accent)" />
+                        <Megaphone size={16} strokeWidth={1.75} color="var(--color-brand-accent)" />
                         <h2 className="xj-heading-3">{ann.title}</h2>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Badge tone={ann.level === 'important' ? 'orange' : ann.level === 'warning' ? 'warning' : 'blue'}>
-                          {ann.level === 'important' ? '置顶公告' : ann.level === 'warning' ? '重要提醒' : '平台通知'}
-                        </Badge>
+                        <span style={{ display: 'inline-flex' }} {...rpState('ann_level', ann.level)}>
+                          <Badge tone={ann.level === 'important' ? 'orange' : ann.level === 'warning' ? 'warning' : 'blue'}>
+                            {ann.level === 'important' ? '置顶公告' : ann.level === 'warning' ? '重要提醒' : '平台通知'}
+                          </Badge>
+                        </span>
                         {isUnread ? <Badge tone="danger">新公告未读</Badge> : null}
                       </div>
                     </div>

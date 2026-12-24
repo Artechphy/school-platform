@@ -9,7 +9,9 @@ import { Button } from '../components/primitives/Button';
 import { ModalDialog } from '../components/primitives/ModalDialog';
 import { QrCard } from '../components/primitives/QrCard';
 import { TicketStatusTag } from '../components/primitives/StatusTag';
+import { displayUserName } from '../store/display';
 import { Toast } from '../components/primitives/Toast';
+import { rpBind, rpTicketKey } from '../components/rp';
 
 export function TicketDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,7 +45,7 @@ export function TicketDetailPage() {
       <div className="xj-page-stack" style={{ maxInlineSize: '680px', marginInline: 'auto', inlineSize: '100%' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <Button variant="ghost" size="sm" onClick={() => navigate(getRouteByPageId('m-tickets'))}>
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} strokeWidth={1.75} />
             <span>返回我的票券</span>
           </Button>
           <TicketStatusTag status={ticket.status} />
@@ -53,21 +55,21 @@ export function TicketDetailPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <Badge tone="blue">{activity.category}</Badge>
             <Badge tone="neutral">{tier?.name ?? '标准票'}</Badge>
-            <Badge tone="gold">实付 ¥{ticket.paidAmount}</Badge>
+            <Badge tone="gold"><span {...rpBind(`paid_${rpTicketKey(ticket)}`, ticket.paidAmount)}>实付 ¥{ticket.paidAmount}</span></Badge>
           </div>
           <h1 className="xj-heading-1">{activity.title}</h1>
           <div className="xj-meta-list">
             <div className="xj-meta-item">
-              <Calendar size={16} />
+              <Calendar size={14} strokeWidth={1.75} className="xj-meta-icon" />
               <span>{activity.startTime} — {activity.endTime}</span>
             </div>
             <div className="xj-meta-item">
-              <MapPin size={16} />
+              <MapPin size={14} strokeWidth={1.75} className="xj-meta-icon" />
               <span>{activity.location}</span>
             </div>
           </div>
           <div className="xj-caption">
-            持票人：{holder?.name ?? ticket.userId} · 票券 ID：{ticket.id}
+            持票人：{holder?.name ?? displayUserName(users, ticket.userId)}
             {ticket.checkedInAt ? ` · 核销时间：${ticket.checkedInAt.slice(0, 16).replace('T', ' ')}` : ''}
             {ticket.refundedAt ? ` · 退票时间：${ticket.refundedAt.slice(0, 16).replace('T', ' ')}` : ''}
           </div>
@@ -92,8 +94,10 @@ export function TicketDetailPage() {
             <div className="xj-alert xj-alert--info">
               <span>
                 {isCheckedIn
-                  ? '该票券已进入「已核销签到 (checked_in)」终态，依据互斥终态规则禁止再退票。'
-                  : `该票券当前状态为「${ticket.status}」，不可再次发起退票。`}
+                  ? '该票券已核销签到，不能再申请退票。'
+                  : ticket.status === 'refunded'
+                    ? '该票券已完成退票退款，费用与优惠券已原路返还。'
+                    : '该票券已失效，不能再申请退票。'}
               </span>
             </div>
           ) : null}
@@ -104,8 +108,8 @@ export function TicketDetailPage() {
               data-interaction-id="m-ticket-refund"
               onClick={() => setRefundOpen(true)}
             >
-              <RotateCcw size={16} />
-              <span>{canRefund ? '申请退票退款' : '不可退票（终态锁定）'}</span>
+              <RotateCcw size={16} strokeWidth={1.75} />
+              <span>{canRefund ? '申请退票退款' : '不可退票'}</span>
             </Button>
 
             <Button
@@ -114,7 +118,7 @@ export function TicketDetailPage() {
               data-interaction-id="m-ticket-goto-review"
               onClick={() => navigate(`/m/activity/${activity.id}/review`)}
             >
-              <MessageSquarePlus size={16} />
+              <MessageSquarePlus size={16} strokeWidth={1.75} />
               <span>{isCheckedIn ? '去评价与看回顾相册' : '查看活动回顾相册'}</span>
             </Button>
           </div>
@@ -136,7 +140,7 @@ export function TicketDetailPage() {
           }
         >
           <p>
-            确认退掉「<strong>{activity.title}</strong> · {tier?.name}」（核销码 <code>{ticket.qrCode}</code>）？退票后该票券进入终态，实付 ¥{ticket.paidAmount} 及已用优惠券将原路返还；若当前票种存在候补排队，系统将按信用优先自动递补队首 1 人。
+            确认退掉「<strong>{activity.title}</strong> · {tier?.name}」（核销码 <strong>{ticket.qrCode}</strong>）？退票后不可恢复，实付 ¥<span {...rpBind(`paid_${rpTicketKey(ticket)}`, ticket.paidAmount)}>{ticket.paidAmount}</span> 及已用优惠券将原路返还；若当前票种存在候补排队，系统将按信用优先自动递补队首 1 人。
           </p>
         </ModalDialog>
 

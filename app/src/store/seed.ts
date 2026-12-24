@@ -159,6 +159,20 @@ function makeSeedTickets(): Ticket[] {
     });
   }
 
+  // act-cat-diary: 12 席已满，用于展示候补排队
+  for (let i = 1; i <= 12; i += 1) {
+    list.push({
+      id: `tkt-cat-${i}`,
+      activityId: 'act-cat-diary',
+      tierId: 'tier-cat-free',
+      userId: `seed-cat-${i}`,
+      status: 'active',
+      qrCode: `XJ-CAT-${String(i).padStart(2, '0')}`,
+      paidAmount: 0,
+      createdAt: '2026-12-01T08:40:00Z',
+    });
+  }
+
   return list;
 }
 
@@ -194,7 +208,7 @@ export function createSeedState(): PlatformSeedState {
       realName: '星尘校园音乐社',
       idNumber: 'ORG-2026-089',
       department: '校团委社团联合会',
-      proofAsset: '/assets/proof-org-cert.svg',
+      proofAsset: '/assets/proof-org-cert.jpg',
       submittedAt: '2026-12-01T14:00:00Z',
     },
   });
@@ -206,7 +220,7 @@ export function createSeedState(): PlatformSeedState {
       category: '演出',
       organizerId: 'u-org-photo',
       organizerName: '校学生会文艺部 × 光影摄影社',
-      cover: '/assets/covers/cover-singer.svg',
+      cover: '/assets/covers/cover-singer.jpg',
       summary: '年度重磅舞台灯光秀与十强巅峰对决，现场签到即领青春值奖励。',
       description:
         '本届校园十佳歌手总决赛将在大礼堂主舞台举行，配备专业级线阵音响与环绕舞美。现场设观众荧光互动环节，入场扫码核销可自动累计青春值，并参与赛后精彩回顾相册共创。',
@@ -225,13 +239,13 @@ export function createSeedState(): PlatformSeedState {
       highlightPhotos: [
         {
           id: 'hl-1',
-          src: '/assets/covers/cover-singer.svg',
+          src: '/assets/covers/cover-singer.jpg',
           caption: '上届总决赛开场灯光与大合唱瞬间',
           author: '光影摄影社',
         },
         {
           id: 'hl-2',
-          src: '/assets/covers/cover-photo.svg',
+          src: '/assets/covers/cover-photo.jpg',
           caption: '台前幕后纪实掠影与应援现场',
           author: '陈星河',
         },
@@ -243,7 +257,7 @@ export function createSeedState(): PlatformSeedState {
       category: '聚会',
       organizerId: 'u-org-photo',
       organizerName: '光影摄影社',
-      cover: '/assets/covers/cover-photo.svg',
+      cover: '/assets/covers/cover-photo.jpg',
       summary: '20 席小班实地采风与人像构图指导，满员后自动开启信用优先候补。',
       description:
         '由光影摄影社骨干带队，沿银杏大道至南湖草坪进行分组外拍，并提供旁轴胶片机体验与后期调色分享。因场地与器材名额有限，仅设 20 个席位；退票后将按信用分与入队时间自动递补。',
@@ -259,7 +273,7 @@ export function createSeedState(): PlatformSeedState {
       highlightPhotos: [
         {
           id: 'hl-photo-1',
-          src: '/assets/covers/cover-photo.svg',
+          src: '/assets/covers/cover-photo.jpg',
           caption: '去年秋日银杏大道光影人像精选',
           author: '光影摄影社',
         },
@@ -271,7 +285,7 @@ export function createSeedState(): PlatformSeedState {
       category: '讲座',
       organizerId: 'u-org-photo',
       organizerName: '计算机学院科协',
-      cover: '/assets/covers/cover-ai-talk.svg',
+      cover: '/assets/covers/cover-ai-talk.jpg',
       summary: '拆解真实工程化 Agent 工作流与跨端设计系统实践。',
       description:
         '邀请一线人机交互研究者与全栈工程师走进图书馆报告厅，结合开源项目演示响应式前端、确定性状态机与交互原型工程化实践，现场设 Q&A 互动赠书。',
@@ -287,7 +301,7 @@ export function createSeedState(): PlatformSeedState {
       highlightPhotos: [
         {
           id: 'hl-ai-1',
-          src: '/assets/covers/cover-ai-talk.svg',
+          src: '/assets/covers/cover-ai-talk.jpg',
           caption: '主讲人分享工程设计系统演进路线',
           author: '计算机学院科协',
         },
@@ -299,7 +313,7 @@ export function createSeedState(): PlatformSeedState {
       category: '运动',
       organizerId: 'u-org-photo',
       organizerName: '校田径协会',
-      cover: '/assets/covers/cover-marathon.svg',
+      cover: '/assets/covers/cover-marathon.jpg',
       summary: '3 公里环校夜跑打卡，完赛即领荧光手环与青春值加成。',
       description:
         '从中心体育场北门出发，沿校园绿道完成 3 公里夜跑打卡。沿途设置 3 个补给与能量印章站，鼓励同学们走出宿舍参与体育锻炼。',
@@ -315,7 +329,7 @@ export function createSeedState(): PlatformSeedState {
       highlightPhotos: [
         {
           id: 'hl-run-1',
-          src: '/assets/covers/cover-marathon.svg',
+          src: '/assets/covers/cover-marathon.jpg',
           caption: '百人荧光方阵环校起跑瞬间',
           author: '校田径协会',
         },
@@ -327,7 +341,7 @@ export function createSeedState(): PlatformSeedState {
       category: '比赛',
       organizerId: 'u-org-photo',
       organizerName: '光影摄影社 × 创新工坊',
-      cover: '/assets/covers/cover-hackathon.svg',
+      cover: '/assets/covers/cover-hackathon.jpg',
       summary: '24 小时跨学科原型冲刺赛，覆盖产品设计、工程实现与路演答辩。',
       description:
         '面向全校本科生与研究生开放组队报名，围绕校园学习效率、绿色出行与社区共创三大主题完成可运行原型。当前等待后台管理员审核通过后正式上架移动端首页。',
@@ -341,6 +355,34 @@ export function createSeedState(): PlatformSeedState {
       tiers: [{ id: 'tier-hack-free', name: '参赛队伍通行票', price: 0, quota: 60, limitPerUser: 1 }],
       reviewTags: ['硬核实操', '导师带队'],
       highlightPhotos: [],
+    },
+    {
+      id: 'act-cat-diary',
+      title: '校园流浪猫领养日志愿招募',
+      category: '志愿',
+      organizerId: 'u-org-photo',
+      organizerName: '校青年志愿者协会',
+      cover: '/assets/covers/cover-cat.jpg',
+      summary: '协助布置领养角、登记领养信息，和小猫度过一个温暖的下午。',
+      description:
+        '志愿者将分组负责领养角布置、猫咪陪护与领养信息登记，活动前由协会统一培训。为保证陪护质量仅招募 12 人，满员后按信用分与入队时间自动递补。',
+      startTime: '2026-12-13 14:00',
+      endTime: '2026-12-13 17:00',
+      locationType: 'campus',
+      location: '南苑宿舍区中心广场',
+      signupMode: 'free',
+      status: 'published',
+      heat: 720,
+      tiers: [{ id: 'tier-cat-free', name: '志愿者名额', price: 0, quota: 12, limitPerUser: 1 }],
+      reviewTags: ['治愈系', '分工清晰'],
+      highlightPhotos: [
+        {
+          id: 'hl-cat-1',
+          src: '/assets/covers/cover-cat.jpg',
+          caption: '春季领养日现场合影',
+          author: '校青年志愿者协会',
+        },
+      ],
     },
   ];
 
@@ -361,6 +403,15 @@ export function createSeedState(): PlatformSeedState {
       userId: 'u-student-b',
       creditScore: 96,
       enqueuedAt: '2026-12-01T15:10:00Z',
+      status: 'waitlisted',
+    },
+    {
+      id: 'wl-seed-3',
+      activityId: 'act-cat-diary',
+      tierId: 'tier-cat-free',
+      userId: 'u-student-a',
+      creditScore: 100,
+      enqueuedAt: '2026-12-01T15:20:00Z',
       status: 'waitlisted',
     },
   ];
@@ -450,7 +501,7 @@ export function createSeedState(): PlatformSeedState {
       tags: ['出片率高', '小班氛围好'],
       comment: '学长学姐的人像构图指导非常实用，银杏光线绝美，现场胶片试拍体验拉满！',
       photos: [
-        { src: '/assets/covers/cover-photo.svg', caption: '银杏大道光影试拍成片' },
+        { src: '/assets/covers/cover-photo.jpg', caption: '银杏大道光影试拍成片' },
       ],
       createdAt: '2026-12-01T18:30:00Z',
       pointsAwarded: reviewPts,
@@ -467,7 +518,7 @@ export function createSeedState(): PlatformSeedState {
       tags: ['舞美震撼', '氛围拉满'],
       comment: '线阵音响与荧光互动效果太棒了，十强选手现场实力在线，入场核销很丝滑！',
       photos: [
-        { src: '/assets/covers/cover-singer.svg', caption: '十佳总决赛主舞台应援现场' },
+        { src: '/assets/covers/cover-singer.jpg', caption: '十佳总决赛主舞台应援现场' },
       ],
       createdAt: '2026-12-01T21:45:00Z',
       pointsAwarded: reviewPts,

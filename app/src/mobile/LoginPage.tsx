@@ -22,7 +22,7 @@ export function LoginPage() {
   const [smsCode, setSmsCode] = useState('884826');
   const [blockedMessage, setBlockedMessage] = useState<string | null>(
     currentUser.banned
-      ? `账号「${currentUser.name}」已被管理员封禁（原因：${currentUser.banReason ?? '违反校园活动平台规范'}），登录与写操作已冻结。`
+      ? `账号「${currentUser.name}」已被管理员封禁（原因：${currentUser.banReason ?? '违反校园活动平台规范'}），暂时无法登录与使用。`
       : null,
   );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -69,7 +69,7 @@ export function LoginPage() {
             <div>
               <h1 className="xj-heading-1">登录校聚校园平台</h1>
               <p className="xj-caption" style={{ color: 'rgba(255,255,255,0.9)' }}>
-                一校一号通行，关联学生实名认证、电子票与青春值档案
+                一校一号，报名、电子票与青春值全程同步
               </p>
             </div>
             <Badge tone={currentUser.banned ? 'danger' : currentUser.verified ? 'success' : 'warning'}>
@@ -80,9 +80,9 @@ export function LoginPage() {
 
         {blockedMessage ? (
           <div className="xj-alert xj-alert--danger" role="alert" data-banned-banner="true">
-            <ShieldBan size={20} style={{ flexShrink: 0, marginBlockStart: '2px' }} />
+            <ShieldBan size={20} strokeWidth={1.75} style={{ flexShrink: 0, marginBlockStart: '2px' }} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <strong>账号封禁拦截提示</strong>
+              <strong>账号已被封禁</strong>
               <span>{blockedMessage}</span>
             </div>
           </div>
@@ -110,23 +110,6 @@ export function LoginPage() {
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="输入 11 位手机号，如 13800001002"
               />
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                {[
-                  { label: '陈星河(已认证)', phone: '13800001002' },
-                  { label: '林小满(未认证)', phone: '13800001001' },
-                  { label: '光影摄影社(组织)', phone: '13800001005' },
-                ].map((preset) => (
-                  <button
-                    key={preset.phone}
-                    type="button"
-                    className="xj-pill"
-                    aria-pressed={phone === preset.phone}
-                    onClick={() => setPhone(preset.phone)}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="xj-field">
@@ -153,24 +136,24 @@ export function LoginPage() {
                   variant="secondary"
                   onClick={() => {
                     setSmsCode('884826');
-                    setToastMsg('模拟短信验证码已发送：884826');
+                    setToastMsg('验证码已发送，请查收短信');
                   }}
                 >
-                  <Smartphone size={16} />
+                  <Smartphone size={16} strokeWidth={1.75} />
                   <span>获取验证码</span>
                 </Button>
               </div>
-              <span className="xj-field__hint">本地确定性演示验证码为 884826</span>
+              <span className="xj-field__hint">验证码 5 分钟内有效</span>
             </div>
 
             <Button type="submit" variant="primary" primaryAction data-interaction-id="m-login-sms">
-              <LogIn size={18} />
-              <span>手机号登录并同步身份</span>
+              <LogIn size={18} strokeWidth={1.75} />
+              <span>登录</span>
             </Button>
           </form>
 
           <div style={{ borderBlockStart: '1px solid var(--color-border-default)', paddingBlockStart: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <span className="xj-caption">校园快捷入口与安全守卫演示</span>
+            <span className="xj-caption">其他登录方式</span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px' }}>
               <Button
                 variant="secondary"
@@ -179,25 +162,16 @@ export function LoginPage() {
               >
                 微信快捷登录
               </Button>
-              <Button variant="secondary" onClick={() => handleOAuth('qq')}>
+              <Button variant="secondary" data-rp-action="login-qq" onClick={() => handleOAuth('qq')}>
                 QQ 快捷登录
               </Button>
             </div>
-            <Button
-              variant="danger"
-              size="sm"
-              data-interaction-id="m-login-banned"
-              onClick={handleSimulateBannedLogin}
-            >
-              <ShieldBan size={15} />
-              <span>演练：封禁账号登录拦截（13800009999）</span>
-            </Button>
           </div>
         </section>
 
         <section className="xj-card" style={{ padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={18} color="var(--color-brand-primary)" />
+            <Sparkles size={18} strokeWidth={1.75} color="var(--color-brand-primary)" />
             <span className="xj-caption">登录后可继续完善身份认证与校园兴趣标签</span>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -212,6 +186,36 @@ export function LoginPage() {
             </Button>
           </div>
         </section>
+
+        <aside className="xj-review-note" data-rp-note="login" aria-label="评审说明">
+          <strong className="xj-caption">评审说明 · 测试账号</strong>
+          <p className="xj-micro">以下内容仅供评审切换场景，不属于产品界面。</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {[
+              { label: '陈星河 · 已认证', phone: '13800001002' },
+              { label: '林小满 · 未认证', phone: '13800001001' },
+              { label: '光影摄影社 · 组织者', phone: '13800001005' },
+            ].map((preset) => (
+              <button
+                key={preset.phone}
+                type="button"
+                className="xj-pill"
+                aria-pressed={phone === preset.phone}
+                onClick={() => setPhone(preset.phone)}
+              >
+                {preset.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="xj-pill"
+              data-interaction-id="m-login-banned"
+              onClick={handleSimulateBannedLogin}
+            >
+              封禁账号登录
+            </button>
+          </div>
+        </aside>
 
         <Toast id="login-toast" message={toastMsg} onDismiss={() => setToastMsg(null)} />
       </div>

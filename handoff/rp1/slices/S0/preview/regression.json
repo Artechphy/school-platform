@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "spec": "s0-probe.rp1.json",
+  "total": 5,
+  "passed": 5,
+  "results": [
+    {
+      "id": "N03",
+      "title": "首页分类筛选：整行数据一起换",
+      "ok": true
+    },
+    {
+      "id": "N04",
+      "title": "首页排序：最热、临近开始、兴趣推荐",
+      "ok": true
+    },
+    {
+      "id": "N15",
+      "title": "活动审核通过：表格行、KPI、首页同步",
+      "ok": true
+    },
+    {
+      "id": "N16",
+      "title": "审核详情抽屉内容与所点行一致",
+      "ok": true
+    },
+    {
+      "id": "X13",
+      "title": "每一页载入都不报错，且没有内部编号外露",
+      "ok": true
+    }
+  ],
+  "screens": 8,
+  "screens_reached": 8,
+  "screens_lost": []
+}

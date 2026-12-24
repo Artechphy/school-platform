@@ -1,0 +1,38 @@
+{
+  "build_id": "build-c505d5e6775a",
+  "spec_rev": "87ca42f7bcde3604",
+  "dist_hash": "f2300b81156da92e7814bf85369708534aec7a6ab5a4ab9553551a0b86f9d345",
+  "capture_provenance": {
+    "method": "chrome-dist"
+  },
+  "slice": "S0",
+  "zee_rp_commit": "2065bd043074af9d1311327c80197f13ccaa8911",
+  "full_denominator": 72,
+  "warnings": [],
+  "bundles": [
+    {
+      "file": "s0-probe.rp1.json",
+      "sha256": "ca682880d334569aa3041dd39ce5e4f8c8647a7730c524b98767e848124a0411",
+      "ok": true,
+      "pages": 4,
+      "captured_states": 8,
+      "prototype_states": 33,
+      "event_widgets": 230,
+      "change_widgets": 0,
+      "total_nodes": 1433,
+      "images": 194,
+      "links": 31,
+      "panel_switches": 277,
+      "repeaters": 2,
+      "variables": 169,
+      "wired_interactions": 14,
+      "observable_interactions": 13,
+      "denominator": 72,
+      "unwired": [],
+      "not_observable": [
+        "m-home-open-search"
+      ],
+      "errors": []
+    }
+  ]
+}

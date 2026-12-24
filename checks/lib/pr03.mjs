@@ -100,10 +100,12 @@ export async function runPr03(rev, caseName, buildId) {
     //    checked_in u-student-a MUST be immune, while unchecked u-student-b MUST be penalized -15
     const studentBCreditBefore = beforeState.users.find((u) => u.id === 'u-student-b').creditScore;
     const noShowPenalty = flows.credit_policy.no_show_penalty;
+    await page.locator('[data-checkin-tab="approval"]').click();
     await page.locator('[data-interaction-id="m-checkin-approve"]').first().click();
     await page.waitForTimeout(100);
 
     const creditAfterCheckin = studentAfterSecond.creditScore;
+    await page.locator('[data-checkin-tab="noshow"]').click();
     await page.locator('[data-interaction-id="m-checkin-settle-noshow"]').click();
     await page.locator('dialog[open] button', { hasText: '确认结算爽约' }).click();
     await page.waitForTimeout(150);

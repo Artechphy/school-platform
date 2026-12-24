@@ -3,7 +3,7 @@
   .xj-kpi-strip {
     container: kpi-strip / inline-size;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: var(--space-md);
   }
 
@@ -80,7 +80,7 @@
 
     .xj-activity-card__media {
       inline-size: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
     }
   }
 
@@ -111,6 +111,13 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-sm);
+  }
+
+  .xj-detail-sticky-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-shrink: 0;
   }
 
   @media (min-width: 640px) {
@@ -204,6 +211,51 @@
     z-index: 1;
     background: var(--color-bg-surface);
     font-weight: 600;
+  }
+
+  /* 分页表格：行高固定、单元格单行截断，保证一屏放下 5 行 */
+  @container data-table (inline-size >= 600px) {
+    .xj-table--compact {
+      table-layout: fixed;
+    }
+
+    .xj-table--compact tbody tr {
+      block-size: 62px;
+    }
+
+    .xj-table--compact tbody th,
+    .xj-table--compact tbody td {
+      padding-block: 6px;
+    }
+
+    .xj-table--compact th:first-child {
+      inline-size: 28%;
+    }
+
+    .xj-table--compact th:last-child {
+      inline-size: 24%;
+    }
+
+    .xj-table--compact .xj-ellipsis {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .xj-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+
+  .xj-pager__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
   }
 
   @container data-table (inline-size < 600px) {

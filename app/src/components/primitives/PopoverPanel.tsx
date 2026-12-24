@@ -19,7 +19,7 @@ export function PopoverPanel({ id, title, children }: PopoverPanelProps) {
           popoverTargetAction="hide"
           aria-label="关闭浮层"
         >
-          <X size={16} />
+          <X size={16} strokeWidth={1.75} />
         </button>
       </div>
       {children}

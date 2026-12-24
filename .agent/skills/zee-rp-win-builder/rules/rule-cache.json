@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0-rule-cache",
   "target_axure_version": 9,
-  "updated_at": "2026-12-08T00:00:00.000Z",
+  "updated_at": "2026-12-24T00:00:00.000Z",
   "policies": {
     "win_font": "Microsoft YaHei",
     "dialog_occlusion_threshold": 0.65,
@@ -267,7 +267,7 @@
       "id": "rc-012-fixed-bottom-reposition",
       "category": "layout",
       "priority": 70,
-      "status": "verified",
+      "status": "retired",
       "description": "Reposition fixed/sticky bottom navigation bars (excluding table cells) sequentially at the bottom of scrollable RP canvases.",
       "match": {
         "phase": "layout_post_extract",
@@ -290,7 +290,7 @@
       "id": "rc-013-sticky-action-reserve",
       "category": "layout",
       "priority": 72,
-      "status": "verified",
+      "status": "retired",
       "description": "Keep primary sticky action bars above the fold by lifting them and reserving an in-flow vertical slot so content does not overlap.",
       "match": {
         "phase": "layout_pre_compile",

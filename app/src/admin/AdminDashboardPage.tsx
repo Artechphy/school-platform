@@ -6,6 +6,7 @@ import { usePlatformStore } from '../store/usePlatformStore';
 import { AdminShell } from '../components/shell/AdminShell';
 import { Badge } from '../components/primitives/Badge';
 import { ResponsiveTable, type TableColumn } from '../components/primitives/ResponsiveTable';
+import { rpBind, rpOption, rpState } from '../components/rp';
 
 type DashRange = '7d' | '30d' | 'semester';
 
@@ -153,7 +154,7 @@ export function AdminDashboardPage() {
         <div>
           <h2 className="xj-heading-2">实时运营指标总览</h2>
           <p className="xj-caption">
-            全部指标由共享领域状态实时聚合计算（发布、报名、核销、评价联动更新）
+            发布、报名、核销与评价数据实时汇总
           </p>
         </div>
 
@@ -166,6 +167,7 @@ export function AdminDashboardPage() {
               aria-pressed={range === r}
               data-interaction-id="adm-dash-range"
               data-dash-range={r}
+              {...rpOption('dash_range', r)}
               onClick={() => setRange(r)}
             >
               {RANGE_LABELS[r].label}
@@ -177,10 +179,10 @@ export function AdminDashboardPage() {
       <section className="xj-kpi-strip" aria-label="平台实时核心 KPI">
         <div className="xj-kpi-card">
           <span className="xj-caption">活动发布总量</span>
-          <strong className="xj-kpi-card__value" data-kpi-activities={metrics.totalActivities}>
+          <strong className="xj-kpi-card__value" data-kpi-activities={metrics.totalActivities} {...rpBind('kpi_act_total', metrics.totalActivities)}>
             {metrics.totalActivities}
           </strong>
-          <span className="xj-micro">已上架开放 {metrics.publishedCount} 场</span>
+          <span className="xj-micro" {...rpBind('kpi_act_published', metrics.publishedCount)}>已上架开放 {metrics.publishedCount} 场</span>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">有效报名占用 / 转化率</span>
@@ -198,7 +200,7 @@ export function AdminDashboardPage() {
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">已认证活跃用户</span>
-          <strong className="xj-kpi-card__value" data-kpi-verified-users={metrics.verifiedUsers}>
+          <strong className="xj-kpi-card__value" data-kpi-verified-users={metrics.verifiedUsers} {...rpBind('kpi_user_active', metrics.verifiedUsers)}>
             {metrics.verifiedUsers}
           </strong>
           <span className="xj-micro">共 {users.length} 个平台账户</span>
@@ -215,7 +217,7 @@ export function AdminDashboardPage() {
         <div className="xj-card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <BarChart3 size={18} color="var(--color-brand-primary)" />
+              <BarChart3 size={18} strokeWidth={1.75} color="var(--color-brand-primary)" />
               <h3 className="xj-heading-3">各分类热度与报名转化分布</h3>
             </div>
             <Badge tone="blue">{categoryRows.length} 个分类</Badge>
@@ -238,10 +240,14 @@ export function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="xj-card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div
+          className="xj-card"
+          style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+          {...rpState('dash_range', range)}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <TrendingUp size={18} color="var(--color-brand-accent)" />
+              <TrendingUp size={18} strokeWidth={1.75} color="var(--color-brand-accent)" />
               <h3 className="xj-heading-3">平台活跃报名趋势（{RANGE_LABELS[range].label}）</h3>
             </div>
             <Badge tone="orange">峰值 {trendSeries[trendSeries.length - 1]?.value ?? 0} 人次</Badge>

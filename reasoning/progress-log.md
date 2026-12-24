@@ -13,14 +13,14 @@
 | **`S2`** | 满员候补按信用优先自动递补、活动取消批量退款、青春值兑换与爽约扣信用分 | `4 / 4` | `11 / 11` | `13 / 13` | `PR-02/03/04` 扩展通过 | **已完成并放行** |
 | **`S3`** | 多维搜索、消息通知与私信互通、双向评价与自动精彩回顾相册、后台统计看板 | `6 / 6` | `10 / 10` | `15 / 15` | `PR-04/05` 通过 | **已完成并放行** |
 | **`S4`** | 全局交互规范页、全站蓝图采集（≥90% 动态交互）与 XMind/报告素材导出 | `1 / 1` | `1 / 1` | `1 / 1` | `PR-01..07` 全绿 | **已完成并获人类签认推送** |
-| **`S5`** | Windows 原生 Axure RP 9 复刻：交接包上线 → 工具链门禁 → S0 探针 → 全量 → 交付收口（见 `process.md` `GAP-06`–`GAP-10`） | `0 / 25` | `0 / 54` | 离线 `68 / 72` 可观察 | `DES-07` 门禁 | **已计划，未开始** |
+| **`S5`** | Windows 原生 Axure RP 9 复刻：交接包上线 → 工具链门禁 → S0 探针 → 全量 → 交付收口（见 `process.md` `GAP-06`–`GAP-10`） | 离线 `25 / 25` | 离线 `54 / 54` | 离线 `72 / 72` 可观察 | 离线门禁通过 | **编译链已重写，待 Windows 复测** |
 | **累计** | **双端全量蓝图** | **`25 / 25`（100%）** | **`54 / 54`（100%）** | **`72 / 72`（100%）** | **`7 / 7` 全绿** | **全量交付已签认** |
 
 ---
 
-## 2. 当前实建 UML 架构图（截至 `S4` 全量收口）
+## 2. 当前实建 UML 架构图（截至 `S5` 编译链重写）
 
-> **图例**：实线蓝/绿框 = 已真实实现并跑通（全站 25 页、54 态、72 项交互、7 条边界规则与 `report/` 同源导出全部就绪）。
+> **图例**：橙色虚线框 = 已写好、尚未在 Windows 运行；实线蓝/绿框 = 已真实实现并跑通（全站 25 页、54 态、72 项交互、7 条边界规则与 `report/` 同源导出全部就绪）。
 
 ```mermaid
 flowchart LR
@@ -51,6 +51,14 @@ flowchart LR
         Report["report/ 同源报告导出 (M7 · 已生成)\nia-mindmap.md (25页) · screenshots-index.md (54态)"]
     end
 
+    subgraph Rp9["Axure RP 9 编译链（S5 · 离线已通过）"]
+        Extract["真实操作采集\n54 个画面 + 业务状态变体"]
+        RP1["RP/1 规格\n固定画框 · 4 个原生中继器 · 72/72 真交互"]
+        Gate["门禁与回归\n29 个反例 · 31 条操作断言"]
+        Build["Windows 构建脚本\n并行生成 .rp + 补写滚动条（待实机运行）"]
+        Extract --> RP1 --> Gate
+    end
+
     Specs --> Store
     Specs --> Front
     Specs --> Admin
@@ -63,6 +71,9 @@ flowchart LR
     Pkg --> Chk
     Pkg --> Report
     App --> Chk
+    App --> Extract
+    Specs --> Extract
+    RP1 --> Build
 
     style F_Done fill:#EFF6FF,stroke:#2563EB,stroke-width:2px
     style A_Done fill:#EFF6FF,stroke:#2563EB,stroke-width:2px
@@ -71,6 +82,9 @@ flowchart LR
     style Pkg fill:#ECFDF5,stroke:#10B981,stroke-width:2px
     style Chk fill:#ECFDF5,stroke:#10B981,stroke-width:2px
     style Report fill:#ECFDF5,stroke:#10B981,stroke-width:2px
+    style RP1 fill:#ECFDF5,stroke:#10B981,stroke-width:2px
+    style Gate fill:#ECFDF5,stroke:#10B981,stroke-width:2px
+    style Build fill:#FFF7ED,stroke:#F97316,stroke-width:2px,stroke-dasharray:4 3
 ```
 
 ---
@@ -256,5 +270,40 @@ flowchart LR
 
 - **实现行**：`build-a4dbc1e5d323 / S4` · `app/src/{spec-views/GlobalInteractionsPage,components/shell/{SpecShell,DemoHarnessBar},App,styles/pages}` + `scripts/{capture,export-report-assets}.mjs` + `checks/lib/{pr05,pr07}.mjs` + `package.json` · `REQ-10@v1 / DES-06@v1 / DES-FE-01..05@v1 / specs/*.json (spec_rev: dbad6540ea87c82c)` · `handoff/{manifest,acceptance-checklist}.json`（25 页 / 54 态 / `72/72`, `1.0`）+ `report/{ia-mindmap,screenshots-index}.md` · `全量 25 页已收口（无剩余占位页）；回退至 S3 放行点`
 - **测试行**：`build-a4dbc1e5d323 / S4` · `ACP-05`（全量 25 页 / 54 态 / 72 交互采集、同源报告一致性核验与 25 页 × 3 视口 75 项矩阵） · 预期与实测一致：`PR-01@1=0`、`PR-02@1=0`、`PR-03@1=0`、`PR-04@1=0`、`PR-05@1=0`、`PR-06@1=0`、`PR-07@1=0`，`72/72` 交互实测通过 · 证据：`handoff/screenshots/` 54 张截图、`report/{ia-mindmap,screenshots-index}.md`、`checks/run.mjs` 单行 JSON · `未覆 Windows 端 Axure RP 9 原生 .rp 编译与课程设计报告正文排版；待人机签认后推 GitHub`
+
+</details>
+
+---
+
+### 2026-12-24 · `S5`：Axure RP 9 编译链重写（离线验收通过，待 Windows 复测）
+
+**一、项目现在已经能做什么（人眼可见）**
+- 移动端 17 页都是 390×844 手机画框，内容区上下滚动，底栏固定；后台与规范页固定 1440×900。
+- 首页列表、活动审核、订单、公告是 Axure 原生中继器，可以筛选、排序、翻页、新增和更新行。
+- 报名、退票、兑换、首评、审核、封禁、公告、积分规则等操作会真正改变数据，换页后仍然保留。
+- 核销页拆成扫码、审批、爽约结算三个页签；封面、证件和图标已更新。
+
+**二、本轮真实踩坑与修复记录**
+1. **只弹提示也算「可观察」**：旧门禁因此报出 `68/72`，而 Windows 实测有 10 项偏差。现在只有改变画面、数据或去向才计数，并补了对应反例。
+2. **规范画面误报到达**：「分类筛选」画面的检查原先没有看屏幕文字，改为核对实际显示内容。
+3. **封禁按钮的确认检查有漏洞**：原来只要有一处弹确认就放行，现在逐个入口检查。
+4. **全量规格原本生成不出来**：静态检查全过，但原生写入器不支持给多行文本框写文字，完整生成到最后才报错。已去掉这类动作并加门禁。
+5. **全量生成过慢**：串行跑 8 分 31 秒仍未完成。原因是上游每写一个面板状态就重读整个工程，已改为各页并行并复用解压结果。
+
+**三、验收证据**
+- `PR-01@1` 至 `PR-07@1` 全部 `exit: 0`；网页交互采集 `72/72`。
+- S0：zee-rp 检查 0 条诊断，回归 `5/5`，画面 `8/8`。全量：四个包 0 条诊断，回归 `31/31`，画面 `54/54`。
+- 门禁的 29 个反例全部被拦下，字体测量两条路径通过。
+- 原生 `.rp`：S0 与全量均在 Mac 上生成成功并读回，全量 57 MB、25 页、0 悬空引用，耗时 5 分 35 秒。
+- 详见 [对比报告](../report/windows-rp9-optimization.md) 与 [逐页对照](../handoff/rp1/preview/index.html)。
+
+**四、下一步**
+- 在 Windows 先核对滚动条探针，再生成并验收 S0，通过后生成全量，重点复测订单筛选与规范页签。
+
+<details>
+<summary>机器交接与审计追溯附录（S5 编译链）</summary>
+
+- **实现行**：`build-c505d5e6775a / S5` · `.agent/skills/zee-rp-win-builder/{scripts,references,rules}` + `app/src` 页面标记与资源 + `scripts/capture.mjs` + `checks/lib/pr03.mjs` · `spec_rev: 87ca42f7bcde3604` · `handoff/rp1/`（全量）与 `handoff/rp1/slices/S0/`；回退点为提交 `33283aa`
+- **测试行**：`build-c505d5e6775a / S5` · 参考运行时回归、门禁反例、`PR-01..07@1` · 未覆：Windows PowerShell 脚本执行、原生打开与预览、滚动条取值、360 个全局变量跨页传递
 
 </details>

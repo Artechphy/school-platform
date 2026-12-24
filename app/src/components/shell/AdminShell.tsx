@@ -41,7 +41,7 @@ export function AdminShell({ title, children }: { title: string; children: React
           aria-current={isCurrent ? 'page' : undefined}
           onClick={onSelect}
         >
-          <Icon size={18} strokeWidth={2} />
+          <Icon size={18} strokeWidth={1.75} />
           <span>{label}</span>
         </Link>
       );
@@ -70,7 +70,7 @@ export function AdminShell({ title, children }: { title: string; children: React
               aria-label="打开后台导航抽屉"
               onClick={() => setDrawerOpen(true)}
             >
-              <Menu size={18} />
+              <Menu size={18} strokeWidth={1.75} />
               <span>菜单</span>
             </Button>
             <h1 className="xj-heading-2" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

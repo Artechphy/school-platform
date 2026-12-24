@@ -88,7 +88,7 @@ export function QrCard({ code, label = '电子票核销二维码', interactionId
       data-interaction-id={interactionId}
     >
       <div className="xj-caption" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-        <QrCode size={15} />
+        <QrCode size={15} strokeWidth={1.75} />
         <span>{label}</span>
       </div>
 
@@ -118,9 +118,9 @@ export function QrCard({ code, label = '电子票核销二维码', interactionId
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <code className="xj-mono xj-qr-code-text">{code}</code>
+        <span className="xj-mono xj-qr-code-text">{code}</span>
         <Button variant="secondary" size="sm" onClick={handleCopy}>
-          {copied ? <Check size={14} /> : <Copy size={14} />}
+          {copied ? <Check size={14} strokeWidth={1.75} /> : <Copy size={14} strokeWidth={1.75} />}
           <span>{copied ? '已复制票码' : '复制票码'}</span>
         </Button>
       </div>

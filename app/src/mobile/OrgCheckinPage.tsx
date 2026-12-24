@@ -16,9 +16,19 @@ import { AppShell } from '../components/shell/AppShell';
 import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
 import { ModalDialog } from '../components/primitives/ModalDialog';
-import { ResponsiveTable, type TableColumn } from '../components/primitives/ResponsiveTable';
+import { TablePager, pageRows } from '../components/primitives/TablePager';
 import { ActivityStatusTag, TicketStatusTag } from '../components/primitives/StatusTag';
 import { Toast } from '../components/primitives/Toast';
+import { rpArg, rpBind, rpOption, rpState } from '../components/rp';
+import { displayUserName } from '../store/display';
+
+type CheckinTab = 'scan' | 'approval' | 'noshow';
+
+const CHECKIN_TABS: Array<{ id: CheckinTab; label: string }> = [
+  { id: 'scan', label: '扫码核销' },
+  { id: 'approval', label: '报名审核' },
+  { id: 'noshow', label: '爽约结算' },
+];
 
 export function OrgCheckinPage() {
   const { id } = useParams<{ id: string }>();
@@ -44,19 +54,21 @@ export function OrgCheckinPage() {
   );
   const rosterTickets = useMemo(() => {
     const priority = (t: Ticket) => (t.userId.startsWith('u-') ? 0 : 1);
-    return [...activityTickets].sort((a, b) => priority(a) - priority(b)).slice(0, 12);
+    return [...activityTickets].sort((a, b) => priority(a) - priority(b));
   }, [activityTickets]);
 
   const firstActiveTicket =
     activityTickets.find((t) => t.status === 'active' && t.userId.startsWith('u-')) ??
     activityTickets.find((t) => t.status === 'active');
+  const [tab, setTab] = useState<CheckinTab>('scan');
+  const [rosterPage, setRosterPage] = useState(1);
   const [ticketCode, setTicketCode] = useState(firstActiveTicket?.qrCode ?? 'XJ-SINGER-SEED01');
   const [scanResult, setScanResult] = useState<{
     state: 'ready' | 'success' | 'duplicate-rejected' | 'error';
     message: string;
   }>({
     state: 'ready',
-    message: `就绪：输入或扫码核销成功后将自动发放 +${pointsRules.checkin} 青春值`,
+    message: `核销成功后，持票同学自动获得 +${pointsRules.checkin} 青春值`,
   });
   const [noshowOpen, setNoshowOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -74,37 +86,6 @@ export function OrgCheckinPage() {
     setToastMsg(res.message);
   };
 
-  const columns: TableColumn<Ticket>[] = [
-    {
-      key: 'qrCode',
-      label: '核销票码',
-      render: (row) => <code className="xj-mono">{row.qrCode}</code>,
-    },
-    {
-      key: 'tier',
-      label: '票种',
-      render: (row) => activity.tiers.find((t) => t.id === row.tierId)?.name ?? row.tierId,
-    },
-    {
-      key: 'status',
-      label: '票券状态',
-      render: (row) => <TicketStatusTag status={row.status} />,
-    },
-    {
-      key: 'quick',
-      label: '快捷填入',
-      render: (row) => (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => setTicketCode(row.qrCode)}
-        >
-          填入票码
-        </Button>
-      ),
-    },
-  ];
-
   const activeCount = activityTickets.filter((t) => t.status === 'active').length;
   const checkedInCount = activityTickets.filter((t) => t.status === 'checked_in').length;
 
@@ -113,94 +94,44 @@ export function OrgCheckinPage() {
       <div className="xj-page-stack">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
           <Button variant="ghost" size="sm" onClick={() => navigate(getRouteByPageId('m-org-dashboard'))}>
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} strokeWidth={1.75} />
             <span>返回组织工作台</span>
           </Button>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <ActivityStatusTag status={activity.status} />
-            <Badge tone="blue">待核销 {activeCount} · 已签到 {checkedInCount}</Badge>
+            <span style={{ display: 'inline-flex' }} {...rpState('noshow_settled', activity.status === 'ended' ? 1 : 0)}><ActivityStatusTag status={activity.status} /></span>
+            <Badge tone="blue"><span {...rpBind('checkin_active', activeCount)}>待核销 {activeCount}</span><span {...rpBind('checkin_done', checkedInCount)}> · 已签到 {checkedInCount}</span></Badge>
           </div>
         </div>
 
-        <h1 className="xj-heading-1">报名管理与现场核销签到 · {activity.title}</h1>
+        <div>
+          <h1 className="xj-heading-1">{activity.title}</h1>
+          <p className="xj-caption">{activity.startTime} · {activity.location}</p>
+        </div>
 
-        <div className="xj-detail-container">
-          <div className="xj-detail-grid xj-detail-grid--stack-mobile">
-            <div className="xj-page-stack">
-              <section className="xj-card" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                  <h2 className="xj-heading-2">需审核报名审批队列</h2>
-                  <Badge tone="warning">{pendingTickets.length} 条待审</Badge>
-                </div>
+        <div className="xj-tab-bar" role="tablist" aria-label="核销台功能切换">
+          {CHECKIN_TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              className="xj-tab"
+              aria-selected={tab === item.id}
+              data-checkin-tab={item.id}
+              {...rpOption('checkin_tab', item.id)}
+              onClick={() => setTab(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
 
-                {pendingTickets.length === 0 ? (
-                  <p className="xj-caption">当前无待审批报名申请。</p>
-                ) : (
-                  <div className="xj-tier-list">
-                    {pendingTickets.map((t) => {
-                      const holder = users.find((u) => u.id === t.userId);
-                      return (
-                        <div key={t.id} className="xj-tier-card" style={{ flexWrap: 'wrap' }}>
-                          <div>
-                            <div className="xj-heading-3">
-                              {holder?.name ?? t.userId} · <code className="xj-mono">{t.qrCode}</code>
-                            </div>
-                            <div className="xj-caption">
-                              信用分 {holder?.creditScore ?? 100} · 申请票种：{activity.tiers.find((x) => x.id === t.tierId)?.name}
-                            </div>
-                          </div>
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              data-interaction-id="m-checkin-approve"
-                              onClick={() => {
-                                const res = reviewPendingTicket(t.id, true);
-                                setToastMsg(res.message);
-                              }}
-                            >
-                              <UserCheck size={15} />
-                              <span>通过激活</span>
-                            </Button>
-                            <Button
-                              variant="danger"
-                              size="sm"
-                              onClick={() => {
-                                const res = reviewPendingTicket(t.id, false);
-                                setToastMsg(res.message);
-                              }}
-                            >
-                              <XCircle size={15} />
-                              <span>拒绝</span>
-                            </Button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-
-              <section className="xj-page-stack">
-                <h2 className="xj-heading-2">电子票核销名单（前 12 条）</h2>
-                <ResponsiveTable
-                  caption="活动电子票核销名单"
-                  captionId="org-checkin-roster-caption"
-                  rows={rosterTickets}
-                  rowKey={(row) => row.id}
-                  rowHeaderLabel="持票人"
-                  rowHeader={(row) => {
-                    const holder = users.find((u) => u.id === row.userId);
-                    return holder?.name ?? row.userId;
-                  }}
-                  columns={columns}
-                />
-              </section>
-            </div>
-
-            <aside className="xj-card xj-detail-sticky-panel" aria-label="现场扫码与输码核销台">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ScanLine size={20} color="var(--color-brand-primary)" />
+        {tab === 'scan' ? (
+          <div className="xj-page-stack" role="tabpanel" aria-label="扫码核销">
+            <section className="xj-card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="xj-icon-tile">
+                  <ScanLine size={18} strokeWidth={1.75} />
+                </span>
                 <h2 className="xj-heading-2">扫码 / 输码核销签到</h2>
               </div>
 
@@ -219,7 +150,7 @@ export function OrgCheckinPage() {
                     className="xj-input xj-mono"
                     value={ticketCode}
                     onChange={(e) => setTicketCode(e.target.value)}
-                    placeholder="输入票码，如 XJ-SINGER-SEED01"
+                    placeholder="输入电子票上的核销码"
                   />
                 </div>
 
@@ -229,8 +160,8 @@ export function OrgCheckinPage() {
                   primaryAction
                   data-interaction-id="m-checkin-scan"
                 >
-                  <QrCode size={18} />
-                  <span>确认核销签到并加青春值</span>
+                  <QrCode size={18} strokeWidth={1.75} />
+                  <span>确认核销签到</span>
                 </Button>
               </form>
 
@@ -243,30 +174,127 @@ export function OrgCheckinPage() {
                       : 'xj-alert--info'
                 }`}
                 role="status"
+                {...rpState('scan_result', scanResult.state)}
                 data-checkin-result={scanResult.state}
               >
                 {scanResult.state === 'success' ? (
-                  <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
+                  <CheckCircle2 size={18} strokeWidth={1.75} style={{ flexShrink: 0 }} />
                 ) : (
-                  <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+                  <AlertTriangle size={18} strokeWidth={1.75} style={{ flexShrink: 0 }} />
                 )}
-                <span>{scanResult.message}</span>
+                <span {...rpBind('scan_message', scanResult.message)}>{scanResult.message}</span>
               </div>
+            </section>
 
-              <div style={{ borderBlockStart: '1px solid var(--color-border-default)', paddingBlockStart: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <span className="xj-caption">活动结束后对仍未核销的「待核销」票券结算爽约：</span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  data-interaction-id="m-checkin-settle-noshow"
-                  onClick={() => setNoshowOpen(true)}
-                >
-                  活动结束一键结算爽约
-                </Button>
+            <section className="xj-page-stack" aria-label="电子票核销名单">
+              <h2 className="xj-heading-2">核销名单</h2>
+              <div className="xj-tier-list" {...rpState('checkin_roster_page', rosterPage)}>
+                {pageRows(rosterTickets, rosterPage).map((row) => (
+                  <div key={row.id} className="xj-tier-card">
+                    <div style={{ minInlineSize: 0 }}>
+                      <div className="xj-heading-3">
+                        {displayUserName(users, row.userId)} · {activity.tiers.find((t) => t.id === row.tierId)?.name ?? '标准票'}
+                      </div>
+                      <div className="xj-caption xj-mono">{row.qrCode}</div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                      <span style={{ display: 'inline-flex' }} {...rpState(row.id === 'tkt-seed-1' ? 'tk_1' : `seat_${row.qrCode}`, row.status)}><TicketStatusTag status={row.status} /></span>
+                      <Button variant="secondary" size="sm" data-rp-action="checkin-fill" {...rpArg(row.qrCode)} onClick={() => setTicketCode(row.qrCode)}>
+                        填入
+                      </Button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            </aside>
+              <TablePager id="checkin_roster" page={rosterPage} total={rosterTickets.length} onChange={setRosterPage} />
+            </section>
           </div>
-        </div>
+        ) : null}
+
+        {tab === 'approval' ? (
+          <section className="xj-card" role="tabpanel" aria-label="报名审核" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <h2 className="xj-heading-2">待审批报名</h2>
+              <Badge tone="warning"><span {...rpBind('checkin_pending', pendingTickets.length)}>{pendingTickets.length} 条待审</span></Badge>
+            </div>
+
+            <div {...rpState('checkin_pending', pendingTickets.length)}>
+              {pendingTickets.length === 0 ? (
+                <p className="xj-caption">报名申请已全部处理完毕。</p>
+              ) : (
+                <div className="xj-tier-list">
+                  {pendingTickets.map((t) => {
+                    const holder = users.find((u) => u.id === t.userId);
+                    return (
+                      <div key={t.id} className="xj-tier-card" style={{ flexWrap: 'wrap' }}>
+                        <div>
+                          <div className="xj-heading-3">{displayUserName(users, t.userId)}</div>
+                          <div className="xj-caption">
+                            信用分 {holder?.creditScore ?? 100} · 申请{activity.tiers.find((x) => x.id === t.tierId)?.name}
+                          </div>
+                          <div className="xj-caption xj-mono">{t.qrCode}</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            data-interaction-id="m-checkin-approve"
+                            onClick={() => {
+                              const res = reviewPendingTicket(t.id, true);
+                              setToastMsg(res.message);
+                            }}
+                          >
+                            <UserCheck size={15} strokeWidth={1.75} />
+                            <span>通过</span>
+                          </Button>
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            data-rp-action="checkin-reject"
+                            onClick={() => {
+                              const res = reviewPendingTicket(t.id, false);
+                              setToastMsg(res.message);
+                            }}
+                          >
+                            <XCircle size={15} strokeWidth={1.75} />
+                            <span>拒绝</span>
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        ) : null}
+
+        {tab === 'noshow' ? (
+          <section className="xj-card" role="tabpanel" aria-label="爽约结算" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 className="xj-heading-2">活动结束后结算爽约</h2>
+            <div className="xj-kpi-strip">
+              <div className="xj-kpi-card">
+                <span className="xj-caption">未签到票券</span>
+                <strong className="xj-kpi-card__value" {...rpBind('checkin_active', activeCount)}>{activeCount}</strong>
+              </div>
+              <div className="xj-kpi-card">
+                <span className="xj-caption">已签到票券</span>
+                <strong className="xj-kpi-card__value" {...rpBind('checkin_done', checkedInCount)}>{checkedInCount}</strong>
+              </div>
+            </div>
+            <p className="xj-caption">结算后，未签到票券记为「爽约」并扣除对应信用分，已签到同学不受影响。</p>
+            <span style={{ display: 'grid' }} {...rpState('noshow_settled', activity.status === 'ended' ? 1 : 0)}>
+              <Button
+                variant="danger"
+                disabled={activity.status === 'ended'}
+                data-interaction-id="m-checkin-settle-noshow"
+                onClick={() => setNoshowOpen(true)}
+              >
+                {activity.status === 'ended' ? '已完成爽约结算' : '结算爽约并结束活动'}
+              </Button>
+            </span>
+          </section>
+        ) : null}
 
         <ModalDialog
           open={noshowOpen}
@@ -291,7 +319,7 @@ export function OrgCheckinPage() {
           }
         >
           <p>
-            仅将尚未签到的 <code>active</code> 票券转为 <code>no_show</code> 并扣除对应信用分；已完成签到的 <code>checked_in</code> 票券不受任何影响。
+            将把 <span {...rpBind('checkin_active', activeCount)}>{activeCount} 张未签到票券</span>记为「爽约」并扣除对应信用分，已签到票券不受影响。结算后活动状态变为「已结束」。
           </p>
         </ModalDialog>
 
