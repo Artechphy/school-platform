@@ -90,7 +90,7 @@
       "height": 844,
       "status_bar_height": 44,
       "top_nav_height": 48,
-      "bottom_tab_height": 64,
+      "bottom_tab_height": 56,
       "page_padding_x": 16
     },
     "admin": {
@@ -101,5 +101,5 @@
       "content_padding": 24
     }
   },
-  "icon_library": "lucide-react (2px stroke, 16/20/24px standard sizes)"
+  "icon_library": "lucide-react（线宽 1.75px；次要信息 14px，功能入口 32px 浅色底托）"
 }

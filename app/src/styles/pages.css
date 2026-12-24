@@ -380,6 +380,55 @@
     background: var(--color-brand-primary-soft);
   }
 
+  /* 公告编辑：左侧标题与级别，右侧正文，压缩到一屏内 */
+  /* 评审说明：与产品界面区分的虚线便签 */
+  .xj-review-note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px dashed var(--color-border-strong, var(--color-border-default));
+    border-radius: var(--radius-lg);
+    background: #fffbeb;
+  }
+
+  @media (min-width: 1280px) {
+    .xj-review-note {
+      position: fixed;
+      inset-block-start: 120px;
+      inset-inline-end: 32px;
+      inline-size: 240px;
+    }
+  }
+
+  .xj-compose-card {
+    padding: var(--space-lg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  .xj-compose-card__fields {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  @media (min-width: 1024px) {
+    .xj-compose-card {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .xj-compose-card__action {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .xj-compose-card .xj-textarea {
+      min-block-size: 122px;
+    }
+  }
+
   .xj-tag-grid {
     display: flex;
     flex-wrap: wrap;
@@ -430,7 +479,12 @@
 
   .xj-filter-row .xj-pill-row {
     flex: 1 1 0;
+    flex-wrap: wrap;
     min-inline-size: 0;
+  }
+
+  .xj-filter-row .xj-pill {
+    padding-inline: 10px;
   }
 
   .xj-filter-label {

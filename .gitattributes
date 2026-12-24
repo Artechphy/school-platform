@@ -4,3 +4,7 @@ handoff/** -text
 *.rp binary
 # PowerShell scripts keep CRLF on Windows checkouts.
 *.ps1 text eol=crlf
+# Generated RP/1 specs: tracked byte-identical, but too large for line-by-line diffs.
+handoff/rp-ir.json -diff linguist-generated
+handoff/rp1/**/rp-ir.json -diff linguist-generated
+handoff/rp1/**/*.rp1.json -diff linguist-generated

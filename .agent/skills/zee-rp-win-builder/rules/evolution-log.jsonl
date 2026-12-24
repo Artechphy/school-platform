@@ -1,1 +1,2 @@
 {"ts":"2026-12-08T00:00:00.000Z","event":"seed","version":"2.0-rule-cache","rules_count":16,"note":"Distilled generic deterministic rules from original extract-rp-ir/compile-rp1/interaction-rules scripts and added L3 subtree raster + hotspot fallback rule (rc-008)."}
+{"ts": "2026-12-24T00:00:00.000Z", "event": "retire", "rules": ["rc-012-fixed-bottom-reposition", "rc-013-sticky-action-reserve"], "note": "移动端改为固定 390x844 画框，底栏与主行动栏直接固定在画框底部，不再搬移或预留空位。"}

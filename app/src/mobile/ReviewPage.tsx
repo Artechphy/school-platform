@@ -16,16 +16,17 @@ import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
 import { PopoverPanel } from '../components/primitives/PopoverPanel';
 import { Toast } from '../components/primitives/Toast';
+import { rpBind, rpKey, rpState, rpToggle } from '../components/rp';
 
 type ReviewTab = 'submit-review' | 'highlight-album';
 
 const PRESET_TAGS = ['舞美震撼', '组织有序', '出片率高', '干货满满', '签到顺畅', '氛围拉满'];
 
 const PRESET_PHOTOS = [
-  { src: '/assets/covers/cover-ai-talk.svg', caption: '技术讲座主会场与互动瞬间' },
-  { src: '/assets/covers/cover-photo.svg', caption: '银杏外拍与胶片实景创作' },
-  { src: '/assets/covers/cover-singer.svg', caption: '十佳舞台灯光与荧光应援' },
-  { src: '/assets/covers/cover-marathon.svg', caption: '荧光夜跑方阵与完赛打卡' },
+  { src: '/assets/covers/cover-ai-talk.jpg', caption: '技术讲座主会场与互动瞬间' },
+  { src: '/assets/covers/cover-photo.jpg', caption: '银杏外拍与胶片实景创作' },
+  { src: '/assets/covers/cover-singer.jpg', caption: '十佳舞台灯光与荧光应援' },
+  { src: '/assets/covers/cover-marathon.jpg', caption: '荧光夜跑方阵与完赛打卡' },
 ];
 
 export function ReviewPage() {
@@ -119,16 +120,16 @@ export function ReviewPage() {
       <div className="xj-page-stack">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
           <Button variant="ghost" size="sm" onClick={() => navigate(`/m/activity/${activity.id}`)}>
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} strokeWidth={1.75} />
             <span>返回活动详情</span>
           </Button>
-          <Badge tone="gold">首评奖励 +{pointsRules.review} 青春值</Badge>
+          <Badge tone="gold"><span {...rpBind('rule_review', pointsRules.review)}>首评奖励 +{pointsRules.review} 青春值</span></Badge>
         </div>
 
         <section className="xj-card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
             <Badge tone="blue">{activity.category}</Badge>
-            <span className="xj-caption">综合评分 ★ {avgRating} · {activityReviews.length} 条评价</span>
+            <span className="xj-caption">综合评分 ★ {avgRating}<span {...rpBind('review_count', activityReviews.length)}> · {activityReviews.length} 条评价</span></span>
           </div>
           <h1 className="xj-heading-1">{activity.title} · 评价与回顾</h1>
           <p className="xj-caption">主办方：{activity.organizerName}</p>
@@ -140,7 +141,7 @@ export function ReviewPage() {
             data-review-error={feedback.ok ? undefined : feedback.code}
             data-review-result={feedback.ok ? 'first-success' : 'rejected'}
           >
-            {feedback.ok ? <CheckCircle2 size={18} /> : <ShieldAlert size={18} />}
+            {feedback.ok ? <CheckCircle2 size={18} strokeWidth={1.75} /> : <ShieldAlert size={18} strokeWidth={1.75} />}
             <span>{feedback.message}</span>
           </div>
         ) : null}
@@ -154,7 +155,7 @@ export function ReviewPage() {
             data-review-tab="submit-review"
             onClick={() => setTab('submit-review')}
           >
-            双向评价 ({activityReviews.length})
+            活动评价
           </button>
           <button
             type="button"
@@ -164,7 +165,7 @@ export function ReviewPage() {
             data-review-tab="highlight-album"
             onClick={() => setTab('highlight-album')}
           >
-            精彩回顾相册 ({activity.highlightPhotos.length})
+            精彩回顾相册
           </button>
         </div>
 
@@ -178,11 +179,11 @@ export function ReviewPage() {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                 <h2 className="xj-heading-2">发表参与评价</h2>
                 {guardState === 'eligible' ? (
-                  <Badge tone="success">已核销签到 · 可领 +{pointsRules.review} 青春值</Badge>
+                  <Badge tone="success">已签到 · 可领 +{pointsRules.review} 青春值</Badge>
                 ) : guardState === 'already-reviewed' ? (
-                  <Badge tone="warning">已完成首评 · 防重复刷分</Badge>
+                  <Badge tone="warning">已完成首评</Badge>
                 ) : (
-                  <Badge tone="danger">未核销签到 · 禁止提交</Badge>
+                  <Badge tone="danger">签到后可评价</Badge>
                 )}
               </div>
 
@@ -196,16 +197,17 @@ export function ReviewPage() {
                       className="xj-star-btn"
                       aria-pressed={rating >= star}
                       aria-label={`${star} 星`}
+                      {...rpState(`review_star_${star}`, rating >= star ? 1 : 0)}
                       onClick={() => setRating(star)}
                     >
-                      <Star size={18} fill={rating >= star ? 'currentColor' : 'none'} />
+                      <Star size={18} strokeWidth={1.75} fill={rating >= star ? 'currentColor' : 'none'} />
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="xj-field">
-                <span className="xj-field__label">聚合印象标签（自动同步到活动详情与相册）</span>
+                <span className="xj-field__label">印象标签</span>
                 <div className="xj-tag-grid">
                   {PRESET_TAGS.map((tag) => (
                     <button
@@ -213,6 +215,7 @@ export function ReviewPage() {
                       type="button"
                       className="xj-pill"
                       aria-pressed={selectedTags.includes(tag)}
+                      {...rpToggle(`review_tag_${PRESET_TAGS.indexOf(tag) + 1}`, selectedTags.includes(tag))}
                       onClick={() => toggleTag(tag)}
                     >
                       #{tag}
@@ -234,7 +237,7 @@ export function ReviewPage() {
 
               <div className="xj-field">
                 <span className="xj-field__label" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Camera size={15} /> 选择现场回顾素材照片（本地校园实景库）
+                  <Camera size={15} strokeWidth={1.75} /> 选择现场照片
                 </span>
                 <div className="xj-cover-picker">
                   {PRESET_PHOTOS.map((photo) => (
@@ -243,6 +246,7 @@ export function ReviewPage() {
                       type="button"
                       className="xj-cover-option"
                       aria-pressed={selectedPhotoSrcs.includes(photo.src)}
+                      {...rpToggle(`review_photo_${PRESET_PHOTOS.indexOf(photo) + 1}`, selectedPhotoSrcs.includes(photo.src))}
                       onClick={() => togglePhoto(photo.src)}
                     >
                       <img src={photo.src} alt={photo.caption} />
@@ -260,13 +264,13 @@ export function ReviewPage() {
                 {guardState === 'eligible'
                   ? `提交首评并领取 +${pointsRules.review} 青春值`
                   : guardState === 'already-reviewed'
-                    ? '重复提交评价（防刷分校验）'
-                    : '提交评价（未签到拦截校验）'}
+                    ? '已评价，不可重复提交'
+                    : '签到后才可评价'}
               </Button>
             </section>
 
             <section className="xj-page-stack" aria-label="参与者评价与组织者回复">
-              <h2 className="xj-heading-2">历史评价与双向回复 ({activityReviews.length})</h2>
+              <h2 className="xj-heading-2">同学评价与主办方回复</h2>
               {activityReviews.length === 0 ? (
                 <div className="xj-card" style={{ padding: '20px', textAlign: 'center' }}>
                   <p className="xj-caption">暂无评价记录，完成现场核销签到后即可发布首条评价。</p>
@@ -281,7 +285,7 @@ export function ReviewPage() {
                         <Badge tone="success">首评 +{rev.pointsAwarded} 青春值</Badge>
                       </div>
                     </div>
-                    <p>{rev.comment}</p>
+                    <p {...rpBind('review_text', rev.comment)}>{rev.comment}</p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                       {rev.tags.map((tag) => (
                         <Badge key={tag} tone="neutral">#{tag}</Badge>
@@ -300,12 +304,13 @@ export function ReviewPage() {
                       </div>
                     ) : null}
 
+                    <div {...rpState(`reply_${rpKey(rev.id)}`, rev.organizerReply ? 1 : 0)}>
                     {rev.organizerReply ? (
                       <div className="xj-reply-box" data-review-reply={rev.id}>
                         <strong className="xj-caption" style={{ color: 'var(--color-brand-primary)' }}>
                           {rev.organizerReplyAuthor ?? activity.organizerName} 回复：
                         </strong>
-                        <p className="xj-caption" style={{ color: 'var(--color-text-primary)' }}>
+                        <p className="xj-caption" {...rpBind('reply_text', rev.organizerReply)} style={{ color: 'var(--color-text-primary)' }}>
                           {rev.organizerReply}
                         </p>
                       </div>
@@ -315,7 +320,7 @@ export function ReviewPage() {
                           type="text"
                           className="xj-input"
                           style={{ flex: '1 1 200px' }}
-                          placeholder="输入组织者回评/回复内容（回复不额外发分）…"
+                          placeholder="回复这位同学…"
                           value={replyDrafts[rev.id] ?? ''}
                           onChange={(e) =>
                             setReplyDrafts((prev) => ({ ...prev, [rev.id]: e.target.value }))
@@ -328,11 +333,12 @@ export function ReviewPage() {
                           data-interaction-id="m-rev-org-reply"
                           onClick={() => handleReply(rev.id)}
                         >
-                          <MessageSquareReply size={15} />
+                          <MessageSquareReply size={15} strokeWidth={1.75} />
                           <span>回复参与者</span>
                         </Button>
                       </div>
                     ) : null}
+                    </div>
                   </article>
                 ))
               )}
@@ -348,8 +354,8 @@ export function ReviewPage() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Sparkles size={18} color="var(--color-brand-primary)" />
-                  <h2 className="xj-heading-2">自动精彩回顾相册</h2>
+                  <Sparkles size={18} strokeWidth={1.75} color="var(--color-brand-primary)" />
+                  <h2 className="xj-heading-2">精彩回顾</h2>
                 </div>
                 <button
                   type="button"
@@ -357,13 +363,13 @@ export function ReviewPage() {
                   popoverTarget="review-album-share-popover"
                   data-interaction-id="m-rev-album-share"
                 >
-                  <Share2 size={15} />
+                  <Share2 size={15} strokeWidth={1.75} />
                   <span>分享回顾相册</span>
                 </button>
               </div>
 
               <p className="xj-caption">
-                系统自动聚合活动往届图片与参与者首评标签/照片，当前累计 {activity.highlightPhotos.length} 张精彩图集、{activity.reviewTags.length} 个高频标签。
+                汇集往届现场与同学评价照片，共 {activity.highlightPhotos.length} 张图片、{activity.reviewTags.length} 个高频标签。
               </p>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -403,7 +409,7 @@ export function ReviewPage() {
                 size="sm"
                 popoverTarget="review-album-share-popover"
                 popoverTargetAction="hide"
-                onClick={() => setToastMsg(`已通过「${channel}」导出精彩回顾相册`)}
+                onClick={() => setToastMsg(`已通过「${channel}」分享精彩回顾相册`)}
               >
                 {channel}
               </Button>

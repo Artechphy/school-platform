@@ -7,6 +7,7 @@ import { AppShell } from '../components/shell/AppShell';
 import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
 import { Toast } from '../components/primitives/Toast';
+import { rpBind } from '../components/rp';
 
 export function AuthVerifyPage() {
   const navigate = useNavigate();
@@ -37,17 +38,17 @@ export function AuthVerifyPage() {
   const handleSimulateUpload = () => {
     const asset =
       targetRole === 'organizer'
-        ? '/assets/proof-org-cert.svg'
-        : '/assets/proof-student-card.svg';
+        ? '/assets/proof-org-cert.jpg'
+        : '/assets/proof-student-card.jpg';
     setProofAsset(asset);
-    setToastMsg(`已加载模拟证件：${targetRole === 'organizer' ? '社团组织备案证明' : '学生一卡通凭证'}`);
+    setToastMsg(`已添加证明材料：${targetRole === 'organizer' ? '社团组织备案证明' : '学生一卡通凭证'}`);
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const chosenAsset =
       proofAsset ||
-      (targetRole === 'organizer' ? '/assets/proof-org-cert.svg' : '/assets/proof-student-card.svg');
+      (targetRole === 'organizer' ? '/assets/proof-org-cert.jpg' : '/assets/proof-student-card.jpg');
     if (!proofAsset) setProofAsset(chosenAsset);
 
     const res = submitVerification({
@@ -77,7 +78,7 @@ export function AuthVerifyPage() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
             <div>
               <h1 className="xj-heading-1">学生身份与组织资质认证</h1>
-              <p className="xj-caption">通过审核后即可解锁活动报名、购票出票、候补排队与活动发布权限</p>
+              <p className="xj-caption">通过审核后即可报名、购票、候补与发布活动</p>
             </div>
             <Badge
               tone={
@@ -100,14 +101,14 @@ export function AuthVerifyPage() {
 
           {currentUser.banned ? (
             <div className="xj-alert xj-alert--danger" role="alert">
-              <ShieldAlert size={18} />
-              <span>当前账号已被封禁（{currentUser.banReason ?? '违反规范'}），禁止提交认证。</span>
+              <ShieldAlert size={18} strokeWidth={1.75} />
+              <span>当前账号已被封禁（{currentUser.banReason ?? '违反规范'}），暂时无法提交认证。</span>
             </div>
           ) : null}
 
           {currentUser.verificationStatus === 'rejected' && currentUser.verificationSubmission?.rejectReason ? (
             <div className="xj-alert xj-alert--danger" role="alert">
-              <ShieldAlert size={18} />
+              <ShieldAlert size={18} strokeWidth={1.75} />
               <span>驳回原因：{currentUser.verificationSubmission.rejectReason}</span>
             </div>
           ) : null}
@@ -116,10 +117,10 @@ export function AuthVerifyPage() {
         {verifyState === 'verified' ? (
           <section className="xj-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="xj-alert xj-alert--success">
-              <CheckCircle2 size={20} />
+              <CheckCircle2 size={20} strokeWidth={1.75} />
               <div>
-                <strong>{currentUser.name} 已完成校园实名认证</strong>
-                <div className="xj-caption">已同步解锁全部学生报名/购票及认证组织发布权限。</div>
+                <strong {...rpBind('user_name', currentUser.name)}>{currentUser.name} 已完成校园实名认证</strong>
+                <div className="xj-caption">报名、购票、候补与发布活动均已开放。</div>
               </div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
@@ -144,9 +145,9 @@ export function AuthVerifyPage() {
         {verifyState === 'pending' ? (
           <section className="xj-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="xj-alert xj-alert--warning">
-              <Clock size={20} />
+              <Clock size={20} strokeWidth={1.75} />
               <div>
-                <strong>认证资料审核中（等待后台管理员审核）</strong>
+                <strong>认证资料审核中，通常 1 个工作日内完成</strong>
                 <div className="xj-caption">
                   提交主体：{currentUser.verificationSubmission?.realName} · 证件号 {currentUser.verificationSubmission?.idNumber} · {currentUser.verificationSubmission?.department}
                 </div>
@@ -164,8 +165,8 @@ export function AuthVerifyPage() {
               <Button variant="secondary" onClick={() => navigate(getRouteByPageId('m-home'))}>
                 先逛逛首页活动
               </Button>
-              <Button variant="primary" onClick={() => navigate(getRouteByPageId('admin-users'))}>
-                去后台用户审核页核验（演示快捷）
+              <Button variant="ghost" onClick={() => navigate(getRouteByPageId('m-messages'))}>
+                查看审核通知
               </Button>
             </div>
           </section>
@@ -247,19 +248,19 @@ export function AuthVerifyPage() {
             </div>
 
             <div className="xj-field">
-              <span className="xj-field__label">认证证明材料（本地模拟凭证）</span>
+              <span className="xj-field__label">认证证明材料</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <Button
                   variant="secondary"
                   data-interaction-id="m-auth-upload"
                   onClick={handleSimulateUpload}
                 >
-                  <Upload size={16} />
-                  <span>{proofAsset ? '重新上传模拟凭证' : '上传学生证/组织资质模拟凭证'}</span>
+                  <Upload size={16} strokeWidth={1.75} />
+                  <span>{proofAsset ? '重新上传' : '上传证明材料'}</span>
                 </Button>
                 {proofAsset ? (
                   <Badge tone="success">
-                    <FileCheck2 size={14} />
+                    <FileCheck2 size={14} strokeWidth={1.75} />
                     已附凭证
                   </Badge>
                 ) : (
@@ -268,13 +269,13 @@ export function AuthVerifyPage() {
               </div>
               {proofAsset ? (
                 <figure className="xj-detail-hero" style={{ maxInlineSize: '380px', marginBlockStart: '8px' }}>
-                  <img src={proofAsset} alt="模拟认证凭证" />
+                  <img src={proofAsset} alt="认证证明材料" />
                 </figure>
               ) : null}
             </div>
 
             <Button type="submit" variant="primary" primaryAction data-interaction-id="m-auth-submit">
-              提交认证进入待审核态
+              提交认证申请
             </Button>
           </form>
         ) : null}

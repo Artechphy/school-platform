@@ -69,7 +69,7 @@ export function ModalDialog({
           aria-label="关闭弹窗"
           onClick={() => dialogRef.current?.close('close')}
         >
-          <X size={18} />
+          <X size={18} strokeWidth={1.75} />
         </button>
       </div>
       <div className="xj-dialog__body">{children}</div>

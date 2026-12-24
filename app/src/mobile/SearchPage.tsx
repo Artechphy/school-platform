@@ -6,6 +6,7 @@ import { usePlatformStore } from '../store/usePlatformStore';
 import { AppShell } from '../components/shell/AppShell';
 import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
+import { rpBind, rpKey, rpList, rpListItem, rpOption, rpState } from '../components/rp';
 
 type TimeFilter = 'all' | 'this_week' | 'later';
 type LocationFilter = 'all' | 'campus' | 'off_campus' | 'online';
@@ -82,24 +83,26 @@ export function SearchPage() {
         data-search-state={results.length > 0 ? 'results' : 'empty'}
       >
         <section className="xj-card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
             <div>
               <h1 className="xj-heading-1">搜索与多维筛选</h1>
-              <p className="xj-caption">按关键词、时间段、地点类型、价格与热度实时检索校园活动</p>
+              <p className="xj-caption">按关键词、时间、地点与票价找活动</p>
             </div>
-            {hasActiveFilter ? (
-              <Button variant="ghost" size="sm" onClick={resetAll}>
-                <RotateCcw size={15} />
-                <span>清空条件</span>
-              </Button>
-            ) : null}
+            <span style={{ display: 'inline-flex', minInlineSize: '97px', minBlockSize: '36px' }} {...rpState('search_dirty', hasActiveFilter ? 1 : 0)}>
+              {hasActiveFilter ? (
+                <Button variant="ghost" size="sm" onClick={resetAll}>
+                  <RotateCcw size={15} strokeWidth={1.75} />
+                  <span>清空条件</span>
+                </Button>
+              ) : null}
+            </span>
           </div>
 
           <label className="xj-field">
             <span className="sr-only">搜索活动关键词</span>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
               <Search
-                size={18}
+                size={18} strokeWidth={1.75}
                 style={{ position: 'absolute', insetInlineStart: '12px', color: 'var(--color-text-muted)', pointerEvents: 'none' }}
               />
               <input
@@ -130,6 +133,7 @@ export function SearchPage() {
                     aria-pressed={timeFilter === opt.id}
                     data-interaction-id="m-search-filters"
                     data-search-filter={`time:${opt.id}`}
+                    {...rpOption('search_time', opt.id)}
                     onClick={() => setTimeFilter(opt.id as TimeFilter)}
                   >
                     {opt.label}
@@ -154,6 +158,7 @@ export function SearchPage() {
                     aria-pressed={locationFilter === opt.id}
                     data-interaction-id="m-search-filters"
                     data-search-filter={`location:${opt.id}`}
+                    {...rpOption('search_location', opt.id)}
                     onClick={() => setLocationFilter(opt.id as LocationFilter)}
                   >
                     {opt.label}
@@ -177,6 +182,7 @@ export function SearchPage() {
                     aria-pressed={priceFilter === opt.id}
                     data-interaction-id="m-search-filters"
                     data-search-filter={`price:${opt.id}`}
+                    {...rpOption('search_price', opt.id)}
                     onClick={() => setPriceFilter(opt.id as PriceFilter)}
                   >
                     {opt.label}
@@ -200,6 +206,7 @@ export function SearchPage() {
                     aria-pressed={sortMode === opt.id}
                     data-interaction-id="m-search-filters"
                     data-search-filter={`sort:${opt.id}`}
+                    {...rpOption('search_sort', opt.id)}
                     onClick={() => setSortMode(opt.id as SortMode)}
                   >
                     {opt.label}
@@ -214,7 +221,7 @@ export function SearchPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <h2 className="xj-heading-2">检索结果</h2>
             <Badge tone={results.length > 0 ? 'blue' : 'warning'} >
-              <span data-search-count={results.length}>{results.length} 场匹配</span>
+              <span data-search-count={results.length} {...rpBind('search_count', results.length)}>{results.length} 场匹配</span>
             </Badge>
           </div>
         </section>
@@ -231,11 +238,12 @@ export function SearchPage() {
               gap: '12px',
             }}
             aria-label="无匹配活动空态"
+            data-rp-empty="search_results"
           >
-            <SearchX size={40} color="var(--color-text-muted)" />
+            <SearchX size={40} strokeWidth={1.75} color="var(--color-text-muted)" />
             <h3 className="xj-heading-2">未找到符合条件的校园活动</h3>
             <p className="xj-caption" style={{ maxInlineSize: '360px' }}>
-              当前关键词或筛选组合暂无已上架活动，可尝试放宽地点/价格条件或一键重置全部筛选条件。
+              当前关键词或筛选组合暂无已上架活动，可尝试放宽地点/价格条件或重置全部筛选条件。
             </p>
             <Button
               variant="primary"
@@ -243,12 +251,12 @@ export function SearchPage() {
               data-interaction-id="m-search-reset"
               onClick={resetAll}
             >
-              <RotateCcw size={16} />
-              <span>一键重置筛选条件</span>
+              <RotateCcw size={16} strokeWidth={1.75} />
+              <span>重置筛选条件</span>
             </Button>
           </section>
         ) : (
-          <section className="xj-activity-grid" aria-label="搜索结果列表">
+          <section className="xj-activity-grid" aria-label="搜索结果列表" {...rpList('search_results')}>
             {results.map((act) => {
               const totalQuota = getActivityTotalQuota(act);
               const occupied = getActivityOccupiedCount(act, tickets);
@@ -257,7 +265,7 @@ export function SearchPage() {
               const minPrice = Math.min(...act.tiers.map((t) => t.price));
 
               return (
-                <div key={act.id} className="xj-activity-card-wrap">
+                <div key={act.id} className="xj-activity-card-wrap" {...rpListItem(rpKey(act.id))}>
                   <button
                     type="button"
                     className="xj-activity-card"
@@ -282,11 +290,11 @@ export function SearchPage() {
                         {act.title}
                       </h3>
                       <div className="xj-caption" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Calendar size={14} />
+                        <Calendar size={14} strokeWidth={1.75} className="xj-meta-icon" />
                         <span>{act.startTime}</span>
                       </div>
                       <div className="xj-caption" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <MapPin size={14} />
+                        <MapPin size={14} strokeWidth={1.75} className="xj-meta-icon" />
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {act.location}
                         </span>
@@ -301,7 +309,7 @@ export function SearchPage() {
                         <div className="xj-micro" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span>已报名 {occupied}/{totalQuota}</span>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                            <Flame size={12} /> {act.heat}
+                            <Flame size={14} strokeWidth={1.75} className="xj-meta-icon" /> {act.heat}
                           </span>
                         </div>
                       </div>

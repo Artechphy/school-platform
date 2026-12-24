@@ -8,6 +8,14 @@ import { Button } from '../components/primitives/Button';
 import { ModalDialog } from '../components/primitives/ModalDialog';
 import { ResponsiveTable, type TableColumn } from '../components/primitives/ResponsiveTable';
 import { Toast } from '../components/primitives/Toast';
+import { rpArg, rpBind, rpKey, rpState } from '../components/rp';
+
+const VERIFY_LABELS: Record<string, string> = {
+  verified: '已认证',
+  pending: '待审核',
+  rejected: '已驳回',
+  unverified: '未认证',
+};
 
 export function AdminUsersPage() {
   const users = usePlatformStore((s) => s.users);
@@ -51,7 +59,7 @@ export function AdminUsersPage() {
       key: 'role',
       label: '角色与信用',
       render: (row) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
           <Badge tone={row.role === 'organizer' ? 'orange' : 'blue'}>
             {row.role === 'organizer' ? '校园组织' : '学生用户'}
           </Badge>
@@ -64,24 +72,25 @@ export function AdminUsersPage() {
       label: '认证与账号状态',
       render: (row) => (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          <Badge
-            tone={
-              row.verified
-                ? 'success'
-                : row.verificationStatus === 'pending'
-                  ? 'warning'
-                  : 'neutral'
-            }
+          <span
+            style={{ display: 'inline-flex' }}
+            {...rpState(`verify_${rpKey(row.id)}`, row.verified ? 'verified' : row.verificationStatus ?? 'unverified')}
           >
-            {row.verified
-              ? '已认证'
-              : row.verificationStatus === 'pending'
-                ? '待审核'
-                : row.verificationStatus === 'rejected'
-                  ? '已驳回'
-                  : '未认证'}
-          </Badge>
-          {row.banned ? <Badge tone="danger">已封禁</Badge> : null}
+            <Badge
+              tone={
+                row.verified
+                  ? 'success'
+                  : row.verificationStatus === 'pending'
+                    ? 'warning'
+                    : 'neutral'
+              }
+            >
+              {VERIFY_LABELS[row.verified ? 'verified' : row.verificationStatus ?? 'unverified']}
+            </Badge>
+          </span>
+          <span style={{ display: 'inline-flex' }} {...rpState(`ban_${rpKey(row.id)}`, row.banned ? 1 : 0)}>
+            {row.banned ? <Badge tone="danger">已封禁</Badge> : null}
+          </span>
         </div>
       ),
     },
@@ -93,41 +102,30 @@ export function AdminUsersPage() {
           <Button
             variant="secondary"
             size="sm"
+            data-rp-action="user-inspect"
+            {...rpArg(rpKey(row.id))}
             onClick={() => {
               setRejectReason('');
               setInspectUserId(row.id);
             }}
           >
-            <Eye size={15} />
+            <Eye size={15} strokeWidth={1.75} />
             <span>凭证详情</span>
           </Button>
-          {!row.verified ? (
-            <Button
-              variant="primary"
-              size="sm"
-              data-interaction-id="adm-usr-approve"
-              data-user-id={row.id}
-              onClick={() => {
-                const res = approveUserVerification(row.id);
-                setToastMsg(res.message);
-              }}
-            >
-              <CheckCircle2 size={15} />
-              <span>通过认证</span>
-            </Button>
-          ) : null}
+          <span style={{ display: 'inline-flex' }} {...rpState(`ban_${rpKey(row.id)}`, row.banned ? 1 : 0)}>
           {row.banned ? (
             <Button
               variant="secondary"
               size="sm"
               data-interaction-id="adm-usr-ban"
               data-user-id={row.id}
+              {...rpArg(rpKey(row.id))}
               onClick={() => {
                 const res = setUserBanned(row.id, false);
                 setToastMsg(res.message);
               }}
             >
-              <ShieldCheck size={15} />
+              <ShieldCheck size={15} strokeWidth={1.75} />
               <span>解除封禁</span>
             </Button>
           ) : (
@@ -136,12 +134,35 @@ export function AdminUsersPage() {
               size="sm"
               data-interaction-id="adm-usr-ban"
               data-user-id={row.id}
+              {...rpArg(rpKey(row.id))}
               onClick={() => setBanTargetId(row.id)}
             >
-              <Ban size={15} />
+              <Ban size={15} strokeWidth={1.75} />
               <span>封禁账号</span>
             </Button>
           )}
+          </span>
+          <span
+            style={{ display: 'inline-flex' }}
+            {...rpState(`verify_${rpKey(row.id)}`, row.verified ? 'verified' : row.verificationStatus ?? 'unverified')}
+          >
+            {!row.verified ? (
+              <Button
+                variant="primary"
+                size="sm"
+                data-interaction-id="adm-usr-approve"
+                data-user-id={row.id}
+                {...rpArg(rpKey(row.id))}
+                onClick={() => {
+                  const res = approveUserVerification(row.id);
+                  setToastMsg(res.message);
+                }}
+              >
+                <CheckCircle2 size={15} strokeWidth={1.75} />
+                <span>通过认证</span>
+              </Button>
+            ) : null}
+          </span>
         </div>
       ),
     },
@@ -152,19 +173,19 @@ export function AdminUsersPage() {
       <section className="xj-kpi-strip" aria-label="用户风控汇总">
         <div className="xj-kpi-card">
           <span className="xj-caption">平台账号总数</span>
-          <strong className="xj-kpi-card__value">{counts.total}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_user_total', counts.total)}>{counts.total}</strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">待审核 / 未认证</span>
-          <strong className="xj-kpi-card__value">{counts.pending}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_user_pending', counts.pending)}>{counts.pending}</strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">已通过认证</span>
-          <strong className="xj-kpi-card__value">{counts.verified}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_user_verified', counts.verified)}>{counts.verified}</strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">已封禁拦截</span>
-          <strong className="xj-kpi-card__value">{counts.banned}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_user_banned', counts.banned)}>{counts.banned}</strong>
         </div>
       </section>
 
@@ -205,7 +226,7 @@ export function AdminUsersPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <span>{row.name}</span>
             <span className="xj-micro">
-              {row.id} · {row.phone ?? '未绑定手机'}
+              {row.phone ? row.phone.replace(/^(\d{3})\d{4}/, '$1****') : '未绑定手机'}
             </span>
           </div>
         )}
@@ -231,7 +252,7 @@ export function AdminUsersPage() {
                       if (res.ok) setInspectUserId(null);
                     }}
                   >
-                    <XCircle size={15} />
+                    <XCircle size={15} strokeWidth={1.75} />
                     <span>驳回申请</span>
                   </Button>
                   <Button
@@ -244,7 +265,7 @@ export function AdminUsersPage() {
                       if (res.ok) setInspectUserId(null);
                     }}
                   >
-                    <CheckCircle2 size={15} />
+                    <CheckCircle2 size={15} strokeWidth={1.75} />
                     <span>通过认证</span>
                   </Button>
                 </>
@@ -263,17 +284,19 @@ export function AdminUsersPage() {
                 src={
                   inspectedUser.verificationSubmission?.proofAsset ??
                   (inspectedUser.role === 'organizer'
-                    ? '/assets/proof-org-cert.svg'
-                    : '/assets/proof-student-card.svg')
+                    ? '/assets/proof-org-cert.jpg'
+                    : '/assets/proof-student-card.jpg')
                 }
                 alt={`${inspectedUser.name} 认证凭证`}
               />
             </figure>
             <div className="xj-card" style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div>主体名称：{inspectedUser.verificationSubmission?.realName ?? inspectedUser.name}</div>
-              <div>证件/备案号：{inspectedUser.verificationSubmission?.idNumber ?? '校内默认学籍同步'}</div>
-              <div>所属院系/单位：{inspectedUser.verificationSubmission?.department ?? '校团委认证库'}</div>
-              <div>当前状态：{inspectedUser.verificationStatus}</div>
+              <div style={{ display: 'grid', gap: '6px' }} {...rpState(`submitted_${rpKey(inspectedUser.id)}`, inspectedUser.verificationSubmission ? 1 : 0)}>
+                <div>证件/备案号：{inspectedUser.verificationSubmission?.idNumber ?? '校内默认学籍同步'}</div>
+                <div>所属院系/单位：{inspectedUser.verificationSubmission?.department ?? '校团委认证库'}</div>
+              </div>
+              <div {...rpState(`verify_${rpKey(inspectedUser.id)}`, inspectedUser.verified ? 'verified' : inspectedUser.verificationStatus ?? 'unverified')}>当前状态：{VERIFY_LABELS[inspectedUser.verified ? 'verified' : inspectedUser.verificationStatus ?? 'unverified']}</div>
             </div>
             {!inspectedUser.verified ? (
               <label className="xj-field">
@@ -309,13 +332,13 @@ export function AdminUsersPage() {
                 setBanTargetId(null);
               }}
             >
-              确认封禁并实时拦截移动端
+              确认封禁账号
             </Button>
           </>
         }
       >
         <p>
-          确认封禁账号 <strong>{banTargetUser?.name}</strong>？封禁后该账号在移动端无法登录、无法报名购票或发布活动。
+          确认封禁账号 <strong {...rpBind('target_title', banTargetUser?.name ?? '')}>{banTargetUser?.name}</strong>？封禁后该账号在移动端无法登录、无法报名购票或发布活动。
         </p>
         <label className="xj-field">
           <span className="xj-field__label">封禁原因</span>

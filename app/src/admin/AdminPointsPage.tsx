@@ -8,6 +8,8 @@ import { Button } from '../components/primitives/Button';
 import { ModalDialog } from '../components/primitives/ModalDialog';
 import { ResponsiveTable, type TableColumn } from '../components/primitives/ResponsiveTable';
 import { Toast } from '../components/primitives/Toast';
+import { rpBind, rpLedgerKey, rpRedemptionKey, rpState } from '../components/rp';
+import { displayRecordNo, displayUserName } from '../store/display';
 
 type AdminPointsTab = 'rules-config' | 'redemption-audit';
 
@@ -47,7 +49,7 @@ export function AdminPointsPage() {
   const [rejectReason, setRejectReason] = useState('本批联名帆布袋库存已兑完，积分已全额退还');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const userName = (userId: string) => users.find((u) => u.id === userId)?.name ?? userId;
+  const userName = (userId: string) => displayUserName(users, userId);
 
   const filteredLedger = useMemo(() => {
     const q = ledgerKeyword.trim().toLowerCase();
@@ -96,7 +98,7 @@ export function AdminPointsPage() {
       label: '分值变动',
       render: (row) => (
         <Badge tone={row.delta >= 0 ? 'success' : 'orange'}>
-          {row.delta >= 0 ? `+${row.delta}` : row.delta}
+          <span {...rpBind(`award_${rpLedgerKey(row)}`, Math.abs(row.delta))}>{row.delta >= 0 ? `+${row.delta}` : row.delta}</span>
         </Badge>
       ),
     },
@@ -127,7 +129,11 @@ export function AdminPointsPage() {
       label: '审核状态',
       render: (row) => {
         const meta = REDEMPTION_STATUS_META[row.status];
-        return <Badge tone={meta.tone}>{meta.label}</Badge>;
+        return (
+          <span style={{ display: 'inline-flex' }} {...rpState(`rdm_${rpRedemptionKey(row)}`, row.status)}>
+            <Badge tone={meta.tone}>{meta.label}</Badge>
+          </span>
+        );
       },
     },
     {
@@ -135,7 +141,7 @@ export function AdminPointsPage() {
       label: '审核操作',
       render: (row) =>
         row.status === 'pending_audit' ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }} {...rpState(`rdm_${rpRedemptionKey(row)}`, row.status)}>
             <Button
               variant="primary"
               size="sm"
@@ -145,20 +151,23 @@ export function AdminPointsPage() {
                 setToastMsg(res.message);
               }}
             >
-              <CheckCircle2 size={14} />
+              <CheckCircle2 size={14} strokeWidth={1.75} />
               <span>核准发放</span>
             </Button>
             <Button
               variant="danger"
               size="sm"
+              data-rp-action="redemption-reject"
               onClick={() => setRejectTargetId(row.id)}
             >
-              <XCircle size={14} />
+              <XCircle size={14} strokeWidth={1.75} />
               <span>驳回退分</span>
             </Button>
           </div>
         ) : (
-          <span className="xj-caption">{row.rejectReason ?? '无需操作'}</span>
+          <span className="xj-caption" {...rpState(`rdm_${rpRedemptionKey(row)}`, row.status)}>
+            {row.rejectReason ?? '无需操作'}
+          </span>
         ),
     },
   ];
@@ -168,21 +177,21 @@ export function AdminPointsPage() {
       <section className="xj-kpi-strip" aria-label="青春值全局规则与审计指标">
         <div className="xj-kpi-card">
           <span className="xj-caption">当前核销签到奖励</span>
-          <strong className="xj-kpi-card__value" data-admin-checkin-rule={pointsRules.checkin}>
+          <strong className="xj-kpi-card__value" data-admin-checkin-rule={pointsRules.checkin} {...rpBind('rule_checkin', pointsRules.checkin)}>
             +{pointsRules.checkin}
           </strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">积分有效期（天）</span>
-          <strong className="xj-kpi-card__value">{pointsRules.validityDays}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('rule_validity', pointsRules.validityDays)}>{pointsRules.validityDays}</strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">待审周边兑换</span>
-          <strong className="xj-kpi-card__value">{pendingAuditsCount}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_rdm_pending', pendingAuditsCount)}>{pendingAuditsCount}</strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">积分流水总笔数</span>
-          <strong className="xj-kpi-card__value">{pointsLedger.length}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_ledger_total', pointsLedger.length)}>{pointsLedger.length}</strong>
         </div>
       </section>
 
@@ -205,7 +214,7 @@ export function AdminPointsPage() {
           data-points-admin-tab="redemption-audit"
           onClick={() => setActiveTab('redemption-audit')}
         >
-          限量周边兑换审核（待审 {pendingAuditsCount}）
+          <span {...rpBind('kpi_rdm_pending', pendingAuditsCount)}>限量周边兑换审核（待审 {pendingAuditsCount}）</span>
         </button>
       </div>
 
@@ -219,7 +228,7 @@ export function AdminPointsPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
               <div>
                 <h2 className="xj-heading-2">全局获取分值与有效期配置</h2>
-                <p className="xj-caption">保存后写入共享状态引擎，移动端下一次扫码核销与评价立即按新规则入账。</p>
+                <p className="xj-caption">保存后立即生效，学生下一次签到核销与活动首评将按新分值入账。</p>
               </div>
               <Button
                 type="submit"
@@ -227,8 +236,8 @@ export function AdminPointsPage() {
                 primaryAction
                 data-interaction-id="adm-pts-rule-save"
               >
-                <Save size={16} />
-                <span>保存规则并实时同步移动端</span>
+                <Save size={16} strokeWidth={1.75} />
+                <span>保存规则</span>
               </Button>
             </div>
 
@@ -322,7 +331,7 @@ export function AdminPointsPage() {
 
           <section className="xj-page-stack">
             <div className="xj-toolbar-row">
-              <h2 className="xj-heading-2">平台青春值发放与消耗记录（{filteredLedger.length}）</h2>
+              <h2 className="xj-heading-2">平台青春值发放与消耗记录</h2>
               <search>
                 <div className="xj-field" style={{ minInlineSize: 'min(260px, 100%)' }}>
                   <label htmlFor={ledgerSearchId} className="sr-only">
@@ -330,7 +339,7 @@ export function AdminPointsPage() {
                   </label>
                   <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                     <Search
-                      size={16}
+                      size={16} strokeWidth={1.75}
                       color="var(--color-text-muted)"
                       style={{ position: 'absolute', insetInlineStart: '12px', pointerEvents: 'none' }}
                     />
@@ -353,16 +362,24 @@ export function AdminPointsPage() {
               caption="平台青春值收支明细列表"
               captionId="admin-points-ledger-caption"
               rows={filteredLedger}
+              listId="points_ledger"
+              markKey={rpLedgerKey}
               rowKey={(row) => row.id}
               rowHeaderLabel="用户"
               rowHeader={(row) => (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                   <span>{userName(row.userId)}</span>
-                  <span className="xj-micro">{row.userId}</span>
+                  <span className="xj-micro">{displayRecordNo('PT', row.createdAt, row.id)}</span>
                 </div>
               )}
               columns={ledgerColumns}
             />
+            {filteredLedger.length === 0 ? (
+              <div className="xj-card" style={{ padding: '24px', textAlign: 'center' }} data-rp-empty="points_ledger">
+                <p className="xj-heading-3">没有匹配的青春值流水</p>
+                <p className="xj-caption">试试换个同学姓名或变动原因</p>
+              </div>
+            ) : null}
           </section>
         </div>
       ) : (
@@ -371,12 +388,14 @@ export function AdminPointsPage() {
             caption="限量周边及商品兑换审核列表"
             captionId="admin-points-redemptions-caption"
             rows={sortedRedemptions}
+            listId="admin_redemptions"
+            markKey={rpRedemptionKey}
             rowKey={(row) => row.id}
             rowHeaderLabel="申请人"
             rowHeader={(row) => (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <span>{userName(row.userId)}</span>
-                <span className="xj-micro">{row.id}</span>
+                <span className="xj-micro">{displayRecordNo('RD', row.createdAt, row.id)}</span>
               </div>
             )}
             columns={redemptionColumns}

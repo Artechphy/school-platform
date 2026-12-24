@@ -4,6 +4,7 @@ import { Compass, Home, MessageCircle, PlusCircle, User } from 'lucide-react';
 import { designTokens, getRouteByPageId } from '../../specs';
 import { usePlatformStore } from '../../store/usePlatformStore';
 import { Badge } from '../primitives/Badge';
+import { rpBind, rpSlot } from '../rp';
 
 const FRONT_TABS = [
   { pageId: 'm-home', label: '首页', Icon: Home },
@@ -49,9 +50,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-unread-total={pageId === 'm-messages' ? unreadCount : undefined}
         >
           <span className="xj-nav-icon-wrap">
-            <Icon size={20} strokeWidth={2} />
+            <Icon size={20} strokeWidth={1.75} />
             {pageId === 'm-messages' && unreadCount > 0 ? (
-              <span className="xj-nav-badge" data-unread-badge={unreadCount}>
+              <span
+                className="xj-nav-badge"
+                data-unread-badge={unreadCount}
+                {...rpSlot('unread_dot')}
+                {...rpBind('unread_total', unreadCount)}
+              >
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             ) : null}
@@ -91,9 +97,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               {currentUser ? (
                 <>
                   <Badge tone={currentUser.verified ? 'blue' : 'warning'}>
-                    {currentUser.name}
+                    <span {...rpBind('user_name', currentUser.name)}>{currentUser.name}</span>
                   </Badge>
-                  <Badge tone="gold">青春值 {currentUser.youthPoints}</Badge>
+                  <Badge tone="gold">
+                    <span {...rpBind('points_balance', currentUser.youthPoints)}>青春值 {currentUser.youthPoints}</span>
+                  </Badge>
                 </>
               ) : null}
             </div>

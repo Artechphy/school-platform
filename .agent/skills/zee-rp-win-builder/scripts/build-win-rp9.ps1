@@ -6,8 +6,9 @@
   强制锁定 target=9（Axure RP 9），在 Windows 本机完成：
   1) 检查 Node.js、Python（含 pillow/numpy/scipy/jsonschema）、zee-rp 路径与空白 RP 9 模板文件头（AC EF 09 00）；
   2) 执行 zee-rp proto.mjs check 静态类型与引用校验；
-  3) 调用 --backend native 编译生成原生 Axure RP 9 文件（默认先跑 s0-probe，严禁盲跑全量）；
-  4) 校验产物二进制文件头为 AC EF 09 00（拒绝任何 RP 11 混入），输出打开与保存重开验收指引。
+  3) 用 zee-rp 的 native 后端生成原生 Axure RP 9 文件，各页并行组装（默认先跑 s0-probe，严禁盲跑全量）；
+  4) 把「内容区（上下滚动）」面板的滚动条打开（RP/1 没有这个属性，生成后补写并读回核对）；
+  5) 校验产物二进制文件头为 AC EF 09 00（拒绝任何 RP 11 混入），输出打开与保存重开验收指引。
 
 .EXAMPLE
   # 1. 首跑 S0 4页探针（强烈推荐先验通）
@@ -31,6 +32,14 @@ param(
   [string]$PythonExe = '',
 
   [string]$AxureApp = '',
+
+  # Axure 动态面板「滚动条」：0 从不 / 1 自动 / 2 垂直 / 3 水平。取值次序请先用 handoff\rp1\probe\scrollbar-probe.rp 核对。
+  [ValidateRange(0, 3)]
+  [int]$PanelScrollbars = 2,
+
+  # 同时组装的页数。0 表示按处理器与内存自动决定（最多 6）；内存紧张时可设为 2。
+  [ValidateRange(0, 16)]
+  [int]$Jobs = 0,
 
   [switch]$AllowSynthBlank
 )
@@ -171,15 +180,20 @@ print("Axure Microsoft YaHei candidates:", [str(p) for p in fonts.glob("msyh*")]
   New-Item -ItemType Directory -Force -Path $BuildDir | Out-Null
   $FontInfo | Set-Content -LiteralPath (Join-Path $BuildDir "$Bundle-$Stamp-fonts.txt") -Encoding UTF8
 
-  Write-Host '[STEP 1/3] zee-rp check'
+  Write-Host '[STEP 1/4] zee-rp check'
   & $Node $ProtoMjs check --spec $SpecAbs | Tee-Object -FilePath (Join-Path $BuildDir "$Bundle-$Stamp-check.json")
   if ($LASTEXITCODE -ne 0) { throw 'zee-rp check 未通过，已中止编译。' }
 
-  Write-Host '[STEP 2/3] zee-rp generate (native)'
-  & $Node $ProtoMjs generate --spec $SpecAbs --out-dir $WorkDir --out-rp $OutRp --backend native
+  Write-Host '[STEP 2/4] 生成原生 .rp（各页并行组装，-Jobs 可调并行数）'
+  $RawRp = Join-Path $BuildDir "$Bundle-$Stamp-raw.rp"
+  & $Node (Join-Path $PSScriptRoot 'generate-rp-parallel.mjs') --zee-rp $ZeeRpAbs --spec $SpecAbs --out-dir $WorkDir --out-rp $RawRp --jobs $Jobs | Tee-Object -FilePath (Join-Path $BuildDir "$Bundle-$Stamp-generate.json")
   if ($LASTEXITCODE -ne 0) { throw "zee-rp generate 失败（exit=$LASTEXITCODE）。工作目录：$WorkDir" }
 
-  Write-Host '[STEP 3/3] 校验 RP 9 容器版本'
+  Write-Host "[STEP 3/4] 打开内容面板滚动条（scrollbars=$PanelScrollbars）"
+  & $Node (Join-Path $PSScriptRoot 'set-panel-scrollbars.mjs') --zee-rp $ZeeRpAbs --in $RawRp --out $OutRp --value $PanelScrollbars | Set-Content -LiteralPath (Join-Path $BuildDir "$Bundle-$Stamp-scrollbars.json") -Encoding UTF8
+  if ($LASTEXITCODE -ne 0) { throw "滚动条补写失败。未处理的文件仍在：$RawRp" }
+
+  Write-Host '[STEP 4/4] 校验 RP 9 容器版本'
   Assert-Rp9MagicHeader -FilePath $OutRp -Label '生成产物'
   Write-Host "编译完成：$OutRp"
   Write-Host '请用原生 Axure RP 9 打开、F5 预览、Ctrl+S 保存并关闭重开。S0 验收后再运行 -Bundle xiaoju-all。'

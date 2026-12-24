@@ -1,0 +1,1434 @@
+{
+ "language": "rp/1",
+ "target": 9,
+ "name": "滚动条探针",
+ "pages": [
+  {
+   "id": "probe",
+   "name": "滚动条探针",
+   "canvas": {
+    "w": 1000,
+    "h": 440
+   },
+   "root": {
+    "type": "box",
+    "id": "root",
+    "layout": "stack",
+    "w": 1000,
+    "h": 440,
+    "fill": "#FFFFFF",
+    "children": [
+     {
+      "type": "label",
+      "id": "title",
+      "name": "title",
+      "x": 24,
+      "y": 24,
+      "w": 900,
+      "h": 24,
+      "text": "哪一块能上下滚动、只出现竖直滚动条？把它上方的数字告诉编译脚本（-PanelScrollbars n）",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 14,
+      "color": "#0F172A"
+     },
+     {
+      "type": "label",
+      "id": "cap0",
+      "name": "cap0",
+      "x": 24,
+      "y": 72,
+      "w": 200,
+      "h": 24,
+      "text": "滚动值 0",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 14,
+      "color": "#0F172A"
+     },
+     {
+      "type": "dynamic-panel",
+      "id": "p0",
+      "name": "滚动值 0",
+      "x": 24,
+      "y": 104,
+      "w": 220,
+      "h": 300,
+      "states": [
+       {
+        "id": "s",
+        "name": "内容",
+        "root": {
+         "type": "box",
+         "id": "c",
+         "layout": "stack",
+         "w": 200,
+         "h": 712,
+         "children": [
+          {
+           "type": "box",
+           "id": "r0",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 0,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t0",
+             "name": "t0",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 1 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r1",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 60,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t1",
+             "name": "t1",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 2 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r2",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 120,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t2",
+             "name": "t2",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 3 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r3",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 180,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t3",
+             "name": "t3",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 4 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r4",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 240,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t4",
+             "name": "t4",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 5 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r5",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 300,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t5",
+             "name": "t5",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 6 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r6",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 360,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t6",
+             "name": "t6",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 7 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r7",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 420,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t7",
+             "name": "t7",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 8 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r8",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 480,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t8",
+             "name": "t8",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 9 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r9",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 540,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t9",
+             "name": "t9",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 10 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r10",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 600,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t10",
+             "name": "t10",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 11 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r11",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 660,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t11",
+             "name": "t11",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 12 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "id": "cap1",
+      "name": "cap1",
+      "x": 264,
+      "y": 72,
+      "w": 200,
+      "h": 24,
+      "text": "滚动值 1",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 14,
+      "color": "#0F172A"
+     },
+     {
+      "type": "dynamic-panel",
+      "id": "p1",
+      "name": "滚动值 1",
+      "x": 264,
+      "y": 104,
+      "w": 220,
+      "h": 300,
+      "states": [
+       {
+        "id": "s",
+        "name": "内容",
+        "root": {
+         "type": "box",
+         "id": "c",
+         "layout": "stack",
+         "w": 200,
+         "h": 712,
+         "children": [
+          {
+           "type": "box",
+           "id": "r0",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 0,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t0",
+             "name": "t0",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 1 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r1",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 60,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t1",
+             "name": "t1",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 2 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r2",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 120,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t2",
+             "name": "t2",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 3 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r3",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 180,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t3",
+             "name": "t3",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 4 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r4",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 240,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t4",
+             "name": "t4",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 5 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r5",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 300,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t5",
+             "name": "t5",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 6 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r6",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 360,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t6",
+             "name": "t6",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 7 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r7",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 420,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t7",
+             "name": "t7",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 8 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r8",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 480,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t8",
+             "name": "t8",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 9 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r9",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 540,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t9",
+             "name": "t9",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 10 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r10",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 600,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t10",
+             "name": "t10",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 11 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r11",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 660,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t11",
+             "name": "t11",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 12 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "id": "cap2",
+      "name": "cap2",
+      "x": 504,
+      "y": 72,
+      "w": 200,
+      "h": 24,
+      "text": "滚动值 2",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 14,
+      "color": "#0F172A"
+     },
+     {
+      "type": "dynamic-panel",
+      "id": "p2",
+      "name": "滚动值 2",
+      "x": 504,
+      "y": 104,
+      "w": 220,
+      "h": 300,
+      "states": [
+       {
+        "id": "s",
+        "name": "内容",
+        "root": {
+         "type": "box",
+         "id": "c",
+         "layout": "stack",
+         "w": 200,
+         "h": 712,
+         "children": [
+          {
+           "type": "box",
+           "id": "r0",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 0,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t0",
+             "name": "t0",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 1 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r1",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 60,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t1",
+             "name": "t1",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 2 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r2",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 120,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t2",
+             "name": "t2",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 3 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r3",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 180,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t3",
+             "name": "t3",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 4 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r4",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 240,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t4",
+             "name": "t4",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 5 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r5",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 300,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t5",
+             "name": "t5",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 6 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r6",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 360,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t6",
+             "name": "t6",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 7 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r7",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 420,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t7",
+             "name": "t7",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 8 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r8",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 480,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t8",
+             "name": "t8",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 9 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r9",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 540,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t9",
+             "name": "t9",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 10 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r10",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 600,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t10",
+             "name": "t10",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 11 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r11",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 660,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t11",
+             "name": "t11",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 12 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "id": "cap3",
+      "name": "cap3",
+      "x": 744,
+      "y": 72,
+      "w": 200,
+      "h": 24,
+      "text": "滚动值 3",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 14,
+      "color": "#0F172A"
+     },
+     {
+      "type": "dynamic-panel",
+      "id": "p3",
+      "name": "滚动值 3",
+      "x": 744,
+      "y": 104,
+      "w": 220,
+      "h": 300,
+      "states": [
+       {
+        "id": "s",
+        "name": "内容",
+        "root": {
+         "type": "box",
+         "id": "c",
+         "layout": "stack",
+         "w": 200,
+         "h": 712,
+         "children": [
+          {
+           "type": "box",
+           "id": "r0",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 0,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t0",
+             "name": "t0",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 1 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r1",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 60,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t1",
+             "name": "t1",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 2 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r2",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 120,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t2",
+             "name": "t2",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 3 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r3",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 180,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t3",
+             "name": "t3",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 4 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r4",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 240,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t4",
+             "name": "t4",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 5 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r5",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 300,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t5",
+             "name": "t5",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 6 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r6",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 360,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t6",
+             "name": "t6",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 7 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r7",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 420,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t7",
+             "name": "t7",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 8 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r8",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 480,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t8",
+             "name": "t8",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 9 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r9",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 540,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t9",
+             "name": "t9",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 10 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r10",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 600,
+           "w": 200,
+           "h": 52,
+           "fill": "#EFF6FF",
+           "children": [
+            {
+             "type": "label",
+             "id": "t10",
+             "name": "t10",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 11 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "id": "r11",
+           "name": "行",
+           "layout": "stack",
+           "x": 0,
+           "y": 660,
+           "w": 200,
+           "h": 52,
+           "fill": "#DBEAFE",
+           "children": [
+            {
+             "type": "label",
+             "id": "t11",
+             "name": "t11",
+             "x": 12,
+             "y": 14,
+             "w": 120,
+             "h": 24,
+             "text": "第 12 行",
+             "fontFamily": "Microsoft YaHei",
+             "fontSize": 14,
+             "color": "#0F172A"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

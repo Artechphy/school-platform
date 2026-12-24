@@ -23,6 +23,10 @@
     }
   }
 
+  .xj-btn > svg {
+    flex-shrink: 0;
+  }
+
   .xj-btn:active {
     transform: translateY(1px);
   }
@@ -206,6 +210,32 @@
     color: #1e40af;
   }
 
+  /* 卡片次要信息图标：日历 / 地点 / 人数 / 热度 */
+  .xj-meta-icon {
+    inline-size: 14px;
+    block-size: 14px;
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+  }
+
+  /* 功能入口 / 分类图标底托 */
+  .xj-icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-brand-primary-soft);
+    color: var(--color-brand-primary);
+  }
+
+  .xj-icon-tile--accent {
+    background: var(--color-brand-accent-soft);
+    color: var(--color-brand-accent);
+  }
+
   .xj-badge {
     display: inline-flex;
     align-items: center;
@@ -368,7 +398,7 @@
 
   [popover].xj-toast {
     margin: 0;
-    inset-block-start: 16px;
+    inset-block: auto calc(var(--layout-mobile-bottom-tab-height) + 24px);
     inset-inline: 0;
     margin-inline: auto;
     inline-size: fit-content;

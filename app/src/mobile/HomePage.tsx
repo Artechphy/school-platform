@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Calendar, Flame, MapPin, Search, Sparkles } from 'lucide-react';
 import { getRouteByPageId } from '../specs';
 import { getActivityOccupiedCount, getActivityTotalQuota, isActivityFull } from '../store/domain';
+import type { Activity } from '../store/types';
 import { usePlatformStore } from '../store/usePlatformStore';
 import { AppShell } from '../components/shell/AppShell';
 import { Badge } from '../components/primitives/Badge';
+import { rpBind, rpCol, rpItem, rpKey, rpOption, rpRepeater, rpSwitch } from '../components/rp';
 
 const CATEGORIES = ['全部', '演出', '讲座', '比赛', '聚会', '运动', '志愿'] as const;
 const SORT_MODES = [
@@ -13,6 +15,10 @@ const SORT_MODES = [
   { id: 'hot', label: '最热' },
   { id: 'soon', label: '临近开始' },
 ] as const;
+
+/** 兴趣标签命中分类、标题或主办社团即视为相关。 */
+const matchesInterest = (activity: Activity, interests: string[] = []) =>
+  interests.some((tag) => [activity.category, activity.title, activity.organizerName].some((text) => text.includes(tag)));
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -33,8 +39,8 @@ export function HomePage() {
     return [...filtered].sort((a, b) => {
       if (sortBy === 'hot') return b.heat - a.heat;
       if (sortBy === 'soon') return a.startTime.localeCompare(b.startTime);
-      const aMatch = currentUser?.interests.some((tag) => a.category.includes(tag) || a.title.includes(tag)) ? 1 : 0;
-      const bMatch = currentUser?.interests.some((tag) => b.category.includes(tag) || b.title.includes(tag)) ? 1 : 0;
+      const aMatch = matchesInterest(a, currentUser?.interests) ? 1 : 0;
+      const bMatch = matchesInterest(b, currentUser?.interests) ? 1 : 0;
       if (bMatch !== aMatch) return bMatch - aMatch;
       return b.heat - a.heat;
     });
@@ -52,8 +58,10 @@ export function HomePage() {
               </p>
             </div>
             <Badge tone="orange">
-              <Sparkles size={14} />
-              信用分 {currentUser?.creditScore ?? 100}
+              <Sparkles size={14} strokeWidth={1.75} />
+              <span {...rpBind('credit_score', currentUser?.creditScore ?? 100)}>
+                信用分 {currentUser?.creditScore ?? 100}
+              </span>
             </Badge>
           </div>
 
@@ -63,7 +71,7 @@ export function HomePage() {
             data-interaction-id="m-home-open-search"
             onClick={() => navigate(getRouteByPageId('m-search'))}
           >
-            <Search size={18} />
+            <Search size={18} strokeWidth={1.75} />
             <span>搜索十佳歌手、外拍、AI 讲座或社团名称…</span>
           </button>
         </section>
@@ -77,6 +85,7 @@ export function HomePage() {
                 className="xj-pill"
                 aria-pressed={category === cat}
                 data-interaction-id="m-home-category"
+                {...rpOption('home_category', cat)}
                 onClick={() => setCategory(cat)}
               >
                 {cat}
@@ -88,7 +97,9 @@ export function HomePage() {
         <section className="xj-toolbar-row" aria-label="排序与活动总数">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <h2 className="xj-heading-2">精选活动</h2>
-            <Badge tone="neutral">{visibleActivities.length} 场</Badge>
+            <Badge tone="neutral">
+              <span {...rpBind('home_count', visibleActivities.length)}>{visibleActivities.length} 场</span>
+            </Badge>
           </div>
           <div className="xj-sort-group" role="group" aria-label="推荐排序">
             {SORT_MODES.map((mode) => (
@@ -98,6 +109,7 @@ export function HomePage() {
                 className="xj-sort-btn"
                 aria-pressed={sortBy === mode.id}
                 data-interaction-id="m-home-sort"
+                {...rpOption('home_sort', mode.id)}
                 onClick={() => setSortBy(mode.id)}
               >
                 {mode.label}
@@ -107,10 +119,10 @@ export function HomePage() {
         </section>
 
         {visibleActivities.length === 0 ? (
-          <div className="xj-card" style={{ padding: '24px', textAlign: 'center' }}>
+          <div className="xj-card" style={{ padding: '24px', textAlign: 'center' }} data-rp-empty="home_activities">
             <p className="xj-heading-3">当前分类暂无已上架活动</p>
             <p className="xj-caption" style={{ marginBlockStart: '6px' }}>
-              可切换全部分类或前往后台审核上架新活动
+              换个分类看看，或等待新活动上架
             </p>
             <button
               type="button"
@@ -122,8 +134,8 @@ export function HomePage() {
             </button>
           </div>
         ) : (
-          <section className="xj-activity-grid" aria-label="活动列表">
-            {visibleActivities.map((act) => {
+          <section className="xj-activity-grid" aria-label="活动列表" {...rpRepeater('home_activities')}>
+            {visibleActivities.map((act, index) => {
               const totalQuota = getActivityTotalQuota(act);
               const occupied = getActivityOccupiedCount(act, tickets);
               const full = isActivityFull(act, tickets);
@@ -131,7 +143,17 @@ export function HomePage() {
               const minPrice = Math.min(...act.tiers.map((t) => t.price));
 
               return (
-                <div key={act.id} className="xj-activity-card-wrap">
+                <div
+                  key={act.id}
+                  className="xj-activity-card-wrap"
+                  {...rpItem(rpKey(act.id), {
+                    category: act.category,
+                    status: act.status,
+                    heat: act.heat,
+                    start: act.startTime,
+                    rank: index + 1,
+                  })}
+                >
                   <button
                     type="button"
                     className="xj-activity-card"
@@ -139,44 +161,52 @@ export function HomePage() {
                     data-widget-type="card"
                     onClick={() => navigate(`/m/activity/${act.id}`)}
                   >
-                    <div className="xj-activity-card__media">
+                    <div className="xj-activity-card__media" {...rpSwitch('cover', rpKey(act.id))}>
                       <img src={act.cover} alt={act.title} className="xj-activity-card__img" />
                     </div>
                     <div className="xj-activity-card__body">
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-                        <Badge tone="blue">{act.category}</Badge>
-                        {full ? (
-                          <Badge tone="orange">已满员 · 可候补</Badge>
-                        ) : (
-                          <Badge tone={minPrice === 0 ? 'success' : 'gold'}>
-                            {minPrice === 0 ? '免费报名' : `¥${minPrice} 起`}
-                          </Badge>
-                        )}
+                        <Badge tone="blue">
+                          <span {...rpCol('category')}>{act.category}</span>
+                        </Badge>
+                        <span
+                          style={{ display: 'inline-flex' }}
+                          {...rpSwitch('ticketing', full ? 'full' : minPrice === 0 ? 'free' : `from-${minPrice}`)}
+                        >
+                          {full ? (
+                            <Badge tone="orange">已满员 · 可候补</Badge>
+                          ) : (
+                            <Badge tone={minPrice === 0 ? 'success' : 'gold'}>
+                              {minPrice === 0 ? '免费报名' : `¥${minPrice} 起`}
+                            </Badge>
+                          )}
+                        </span>
                       </div>
-                      <h3 className="xj-heading-3" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <h3 className="xj-heading-3" {...rpCol('title')} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {act.title}
                       </h3>
                       <div className="xj-caption" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Calendar size={14} />
-                        <span>{act.startTime}</span>
+                        <Calendar size={14} strokeWidth={1.75} className="xj-meta-icon" />
+                        <span {...rpCol('start')}>{act.startTime}</span>
                       </div>
                       <div className="xj-caption" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <MapPin size={14} />
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <MapPin size={14} strokeWidth={1.75} className="xj-meta-icon" />
+                        <span {...rpCol('location')} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {act.location}
                         </span>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBlockStart: '4px' }}>
-                        <div className="xj-progress-track">
+                        <div className="xj-progress-track" {...rpSwitch('progress', `${pct}${full ? '-full' : ''}`)}>
                           <div
                             className={`xj-progress-fill ${full ? 'xj-progress-fill--full' : ''}`}
                             style={{ inlineSize: `${pct}%` }}
                           />
                         </div>
                         <div className="xj-micro" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span>已报名 {occupied}/{totalQuota}</span>
+                          <span {...rpCol('enrolled')}>已报名 {occupied}/{totalQuota}</span>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                            <Flame size={12} /> {act.heat}
+                            <Flame size={14} strokeWidth={1.75} className="xj-meta-icon" />
+                            <span {...rpCol('heat')}>{act.heat}</span>
                           </span>
                         </div>
                       </div>

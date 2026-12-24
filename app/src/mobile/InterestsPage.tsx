@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Sparkles } from 'lucide-react';
 import { getRouteByPageId } from '../specs';
@@ -7,6 +7,12 @@ import { AppShell } from '../components/shell/AppShell';
 import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
 import { Toast } from '../components/primitives/Toast';
+import { rpBind, rpState } from '../components/rp';
+
+const INTEREST_KEYS: Record<string, string> = {
+  演出: 'show', 音乐: 'music', 讲座: 'talk', 学术: 'study', 比赛: 'contest', 摄影: 'photo', 聚会: 'party',
+  运动: 'sport', 体育: 'pe', 户外: 'outdoor', 志愿: 'volunteer', 公益: 'charity', 艺术: 'art',
+};
 
 const INTEREST_OPTIONS = [
   '演出',
@@ -27,19 +33,10 @@ const INTEREST_OPTIONS = [
 export function InterestsPage() {
   const navigate = useNavigate();
   const currentUser = usePlatformStore((s) => s.users.find((u) => u.id === s.currentUserId)!);
-  const activities = usePlatformStore((s) => s.activities);
   const updateUserInterests = usePlatformStore((s) => s.updateUserInterests);
 
   const [selected, setSelected] = useState<string[]>(currentUser.interests);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-
-  const matchedCount = useMemo(() => {
-    return activities.filter(
-      (a) =>
-        (a.status === 'published' || a.status === 'ongoing') &&
-        selected.some((tag) => a.category.includes(tag) || a.title.includes(tag) || a.summary.includes(tag)),
-    ).length;
-  }, [activities, selected]);
 
   const toggleTag = (tag: string) => {
     setSelected((prev) =>
@@ -60,12 +57,12 @@ export function InterestsPage() {
             <div>
               <h1 className="xj-heading-1">校园兴趣标签配置</h1>
               <p className="xj-caption">
-                已选标签会实时决定移动端首页「兴趣推荐」的活动排序权重
+                选择感兴趣的方向，首页会优先推荐相关活动
               </p>
             </div>
             <Badge tone="blue">
-              <Sparkles size={14} />
-              匹配 {matchedCount} 场已上架活动
+              <Sparkles size={14} strokeWidth={1.75} />
+              个性推荐
             </Badge>
           </div>
 
@@ -79,9 +76,10 @@ export function InterestsPage() {
                   className="xj-tag-chip"
                   aria-pressed={active}
                   data-interaction-id="m-interests-toggle"
+                  {...rpState(`interest_${INTEREST_KEYS[tag]}`, active ? 1 : 0)}
                   onClick={() => toggleTag(tag)}
                 >
-                  {active ? <Check size={14} style={{ display: 'inline', marginInlineEnd: '4px' }} /> : null}
+                  {active ? <Check size={14} strokeWidth={1.75} style={{ display: 'inline', marginInlineEnd: '4px' }} /> : null}
                   {tag}
                 </button>
               );
@@ -89,7 +87,7 @@ export function InterestsPage() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', paddingBlockStart: '8px', borderBlockStart: '1px solid var(--color-border-default)' }}>
-            <span className="xj-caption">当前已选：{selected.length > 0 ? selected.join('、') : '暂未选择'}</span>
+            <span className="xj-caption" {...rpBind('interest_count', selected.length)}>已选 {selected.length} 个标签</span>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <Button variant="secondary" onClick={() => navigate(getRouteByPageId('m-home'))}>
                 查看首页推荐
@@ -100,7 +98,7 @@ export function InterestsPage() {
                 data-interaction-id="m-interests-save"
                 onClick={handleSave}
               >
-                保存标签并联动推荐
+                保存兴趣标签
               </Button>
             </div>
           </div>

@@ -8,7 +8,10 @@ import { Button } from '../components/primitives/Button';
 import { ModalDialog } from '../components/primitives/ModalDialog';
 import { ResponsiveTable, type TableColumn } from '../components/primitives/ResponsiveTable';
 import { TicketStatusTag } from '../components/primitives/StatusTag';
+import { TablePager, pageRows } from '../components/primitives/TablePager';
 import { Toast } from '../components/primitives/Toast';
+import { rpArg, rpBind, rpCol, rpKey, rpOption, rpState, rpSwitch, rpTicketKey } from '../components/rp';
+import { displayRecordNo, displayUserName } from '../store/display';
 
 type OrdersTab = 'orders' | 'refunds' | 'complaints';
 type OrderStatusFilter = 'all' | 'active' | 'checked_in' | 'refunded' | 'cancelled' | 'no_show';
@@ -38,6 +41,9 @@ const COMPLAINT_STATUS_META: Record<
   rejected: { label: '已核查关闭', tone: 'neutral' },
 };
 
+const refundMark = (row: { ticketId: string; activityId: string }) =>
+  rpTicketKey({ id: row.ticketId, activityId: row.activityId });
+
 export function AdminOrdersPage() {
   const tickets = usePlatformStore((s) => s.tickets);
   const activities = usePlatformStore((s) => s.activities);
@@ -49,15 +55,15 @@ export function AdminOrdersPage() {
 
   const [activeTab, setActiveTab] = useState<OrdersTab>('orders');
   const [orderFilter, setOrderFilter] = useState<OrderStatusFilter>('all');
+  const [orderPage, setOrderPage] = useState(1);
   const [refundFilter, setRefundFilter] = useState<RefundSourceFilter>('all');
   const [activeComplaintId, setActiveComplaintId] = useState<string | null>(null);
   const [resolutionText, setResolutionText] = useState('已核实情况并督促主办方优化现场导流与规则公示。');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const activityTitle = (activityId: string) =>
-    activities.find((a) => a.id === activityId)?.title ?? activityId;
-  const userName = (userId: string) => users.find((u) => u.id === userId)?.name ?? userId;
-
+    activities.find((a) => a.id === activityId)?.title ?? '活动已删除';
+  const userName = (userId: string) => displayUserName(users, userId);
   const filteredTickets = useMemo(() => {
     const base = orderFilter === 'all' ? tickets : tickets.filter((t) => t.status === orderFilter);
     return [...base]
@@ -98,8 +104,8 @@ export function AdminOrdersPage() {
         const tier = act?.tiers.find((t) => t.id === row.tierId);
         return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span>{act?.title ?? row.activityId}</span>
-            <span className="xj-caption">{tier?.name ?? row.tierId}</span>
+            <span className="xj-ellipsis" {...rpCol('activity')}>{act?.title ?? '活动已删除'}</span>
+            <span className="xj-caption" {...rpCol('tier')}>{tier?.name ?? '标准票'}</span>
           </div>
         );
       },
@@ -107,17 +113,25 @@ export function AdminOrdersPage() {
     {
       key: 'holder',
       label: '持票人',
-      render: (row) => userName(row.userId),
+      render: (row) => <span {...rpCol('holder')}>{userName(row.userId)}</span>,
     },
     {
       key: 'amount',
       label: '实付金额',
-      render: (row) => <Badge tone={row.paidAmount > 0 ? 'gold' : 'neutral'}>¥{row.paidAmount}</Badge>,
+      render: (row) => (
+        <span style={{ display: 'inline-flex' }} {...rpSwitch('paid', row.paidAmount > 0 ? 'yes' : 'no')}>
+          <Badge tone={row.paidAmount > 0 ? 'gold' : 'neutral'}><span {...rpCol('amount')}>{`¥${row.paidAmount}`}</span></Badge>
+        </span>
+      ),
     },
     {
       key: 'status',
       label: '票券状态',
-      render: (row) => <TicketStatusTag status={row.status} />,
+      render: (row) => (
+        <span style={{ display: 'inline-flex' }} {...rpSwitch('status', row.status)}>
+          <TicketStatusTag status={row.status} />
+        </span>
+      ),
     },
   ];
 
@@ -128,7 +142,7 @@ export function AdminOrdersPage() {
       render: (row) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
           <span>{activityTitle(row.activityId)}</span>
-          <span className="xj-caption">{userName(row.userId)} · 票券 {row.ticketId}</span>
+          <span className="xj-caption">{userName(row.userId)} · 退款 {displayRecordNo('TK', row.createdAt, row.ticketId)}</span>
         </div>
       ),
     },
@@ -157,7 +171,10 @@ export function AdminOrdersPage() {
       render: (row) => {
         const meta = REFUND_STATUS_META[row.status];
         return (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+          <div
+            style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}
+            {...rpState(`refund_${refundMark(row)}`, row.status)}
+          >
             <Badge tone={meta.tone}>{meta.label}</Badge>
             {row.status === 'pending_review' ? (
               <>
@@ -165,23 +182,26 @@ export function AdminOrdersPage() {
                   variant="primary"
                   size="sm"
                   data-interaction-id="adm-ord-refund-resolve"
+                  {...rpArg(rpKey(row.id))}
                   onClick={() => {
                     const res = resolveAbnormalRefund(row.id, true);
                     setToastMsg(res.message);
                   }}
                 >
-                  <CheckCircle2 size={14} />
+                  <CheckCircle2 size={14} strokeWidth={1.75} />
                   <span>同意退款</span>
                 </Button>
                 <Button
                   variant="danger"
                   size="sm"
+                  data-rp-action="refund-reject"
+                  {...rpArg(rpKey(row.id))}
                   onClick={() => {
                     const res = resolveAbnormalRefund(row.id, false);
                     setToastMsg(res.message);
                   }}
                 >
-                  <XCircle size={14} />
+                  <XCircle size={14} strokeWidth={1.75} />
                   <span>驳回</span>
                 </Button>
               </>
@@ -209,7 +229,7 @@ export function AdminOrdersPage() {
       render: (row) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
           <span>{row.detail}</span>
-          {row.resolution ? <span className="xj-caption">裁决：{row.resolution}</span> : null}
+          <span className="xj-caption" {...rpState(`complaint_${rpKey(row.id)}`, row.status)}>{row.resolution ? `裁决：${row.resolution}` : ''}</span>
         </div>
       ),
     },
@@ -218,7 +238,11 @@ export function AdminOrdersPage() {
       label: '处理状态',
       render: (row) => {
         const meta = COMPLAINT_STATUS_META[row.status];
-        return <Badge tone={meta.tone}>{meta.label}</Badge>;
+        return (
+          <span style={{ display: 'inline-flex' }} {...rpState(`complaint_${rpKey(row.id)}`, row.status)}>
+            <Badge tone={meta.tone}>{meta.label}</Badge>
+          </span>
+        );
       },
     },
     {
@@ -229,6 +253,8 @@ export function AdminOrdersPage() {
           variant={row.status === 'open' ? 'primary' : 'secondary'}
           size="sm"
           data-interaction-id="adm-ord-complaint"
+          {...rpArg(rpKey(row.id))}
+          {...rpState(`complaint_${rpKey(row.id)}`, row.status)}
           onClick={() => {
             setResolutionText(
               row.resolution ?? '已核实情况并督促主办方优化现场导流与规则公示。',
@@ -236,7 +262,7 @@ export function AdminOrdersPage() {
             setActiveComplaintId(row.id);
           }}
         >
-          <Gavel size={14} />
+          <Gavel size={14} strokeWidth={1.75} />
           <span>{row.status === 'open' ? '受理裁决' : '更新裁决'}</span>
         </Button>
       ),
@@ -248,19 +274,19 @@ export function AdminOrdersPage() {
       <section className="xj-kpi-strip" aria-label="订单退款投诉指标">
         <div className="xj-kpi-card">
           <span className="xj-caption">平台电子票订单总计</span>
-          <strong className="xj-kpi-card__value">{counts.totalTickets}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('admin_orders_total', counts.totalTickets)}>{counts.totalTickets}</strong>
         </div>
         <div className="xj-kpi-card">
-          <span className="xj-caption">已完成退款（含批量 {counts.batchCancelRefunds}）</span>
-          <strong className="xj-kpi-card__value">{counts.completedRefunds}</strong>
+          <span className="xj-caption">已完成退款 <span {...rpBind('kpi_refund_batch', counts.batchCancelRefunds)}>（含批量 {counts.batchCancelRefunds}）</span></span>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_refund_done', counts.completedRefunds)}>{counts.completedRefunds}</strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">待审异常退票单</span>
-          <strong className="xj-kpi-card__value">{counts.pendingRefunds}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_refund_pending', counts.pendingRefunds)}>{counts.pendingRefunds}</strong>
         </div>
         <div className="xj-kpi-card">
           <span className="xj-caption">待受理投诉纠纷</span>
-          <strong className="xj-kpi-card__value">{counts.openComplaints}</strong>
+          <strong className="xj-kpi-card__value" {...rpBind('kpi_complaint_open', counts.openComplaints)}>{counts.openComplaints}</strong>
         </div>
       </section>
 
@@ -273,7 +299,7 @@ export function AdminOrdersPage() {
           data-orders-tab="orders"
           onClick={() => setActiveTab('orders')}
         >
-          报名与电子票订单（{tickets.length}）
+          报名与电子票订单
         </button>
         <button
           type="button"
@@ -283,7 +309,7 @@ export function AdminOrdersPage() {
           data-orders-tab="refunds"
           onClick={() => setActiveTab('refunds')}
         >
-          退票与批量退款流水（{refunds.length}）
+          退票与批量退款流水
         </button>
         <button
           type="button"
@@ -293,7 +319,7 @@ export function AdminOrdersPage() {
           data-orders-tab="complaints"
           onClick={() => setActiveTab('complaints')}
         >
-          活动投诉纠纷（{complaints.length}）
+          活动投诉纠纷
         </button>
       </div>
 
@@ -317,7 +343,11 @@ export function AdminOrdersPage() {
                 aria-pressed={orderFilter === f.id}
                 data-interaction-id="adm-ord-filter"
                 data-order-filter={f.id}
-                onClick={() => setOrderFilter(f.id)}
+                {...rpOption('order_filter', f.id)}
+                onClick={() => {
+                  setOrderFilter(f.id);
+                  setOrderPage(1);
+                }}
               >
                 {f.label}
               </button>
@@ -327,17 +357,22 @@ export function AdminOrdersPage() {
           <ResponsiveTable
             caption="平台报名与电子票订单列表"
             captionId="admin-orders-table-caption"
-            rows={filteredTickets}
+            rows={pageRows(filteredTickets, orderPage)}
+            repeater={{ id: 'admin_orders', row: (row) => ({ status: row.status, activity_id: row.activityId }) }}
             rowKey={(row) => row.id}
+            markKey={rpTicketKey}
             rowHeaderLabel="订单票码"
             rowHeader={(row) => (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <code className="xj-mono">{row.qrCode}</code>
-                <span className="xj-micro">{row.id}</span>
+                <span className="xj-mono" {...rpCol('code')}>{row.qrCode}</span>
+                <span className="xj-micro" style={{ fontWeight: 400 }} {...rpCol('time')}>
+                  下单 {row.createdAt.slice(0, 16).replace('T', ' ')}
+                </span>
               </div>
             )}
             columns={ticketColumns}
           />
+          <TablePager id="admin_order_rows" page={orderPage} total={filteredTickets.length} onChange={setOrderPage} />
         </div>
       ) : activeTab === 'refunds' ? (
         <div className="xj-page-stack" role="tabpanel" aria-label="退票退款流水">
@@ -357,6 +392,7 @@ export function AdminOrdersPage() {
                 aria-pressed={refundFilter === f.id}
                 data-interaction-id="adm-ord-filter"
                 data-refund-filter={f.id}
+                {...rpOption('refund_filter', f.id)}
                 onClick={() => setRefundFilter(f.id)}
               >
                 {f.label}
@@ -368,16 +404,24 @@ export function AdminOrdersPage() {
             caption="退票与批量退款流水明细"
             captionId="admin-refunds-table-caption"
             rows={filteredRefunds}
+            listId="refund_rows"
             rowKey={(row) => row.id}
+            markKey={refundMark}
             rowHeaderLabel="退款单号"
             rowHeader={(row) => (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <code className="xj-mono">{row.id}</code>
+                <span className="xj-mono">{displayRecordNo('RF', row.createdAt, row.id)}</span>
                 <span className="xj-micro">{row.createdAt.slice(0, 16).replace('T', ' ')}</span>
               </div>
             )}
             columns={refundColumns}
           />
+          {filteredRefunds.length === 0 ? (
+            <div className="xj-card" style={{ padding: '24px', textAlign: 'center' }} data-rp-empty="refund_rows">
+              <p className="xj-heading-3">当前来源暂无退款流水</p>
+              <p className="xj-caption">活动取消后会在这里自动生成批量退款记录</p>
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="xj-page-stack" role="tabpanel" aria-label="投诉纠纷列表">
@@ -390,7 +434,7 @@ export function AdminOrdersPage() {
             rowHeader={(row) => (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <span>{row.title}</span>
-                <span className="xj-micro">{row.id}</span>
+                <span className="xj-micro">{displayRecordNo('CP', row.createdAt, row.id)}</span>
               </div>
             )}
             columns={complaintColumns}

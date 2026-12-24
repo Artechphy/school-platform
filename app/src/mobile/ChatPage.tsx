@@ -7,6 +7,7 @@ import { AppShell } from '../components/shell/AppShell';
 import { Badge } from '../components/primitives/Badge';
 import { Button } from '../components/primitives/Button';
 import { Toast } from '../components/primitives/Toast';
+import { rpArg, rpBind, rpSlot } from '../components/rp';
 
 const STUDENT_QUICK_REPLIES = [
   '请问活动当天的具体集合地点和签到时间是？',
@@ -90,10 +91,10 @@ export function ChatPage() {
             size="sm"
             onClick={() => navigate(getRouteByPageId('m-messages'))}
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} strokeWidth={1.75} />
             <span>返回消息中心</span>
           </Button>
-          <Badge tone="blue">当前视角：{currentUser.name}</Badge>
+          <Badge tone="blue">{currentUser.name}</Badge>
         </div>
 
         <div className="xj-chat-shell">
@@ -110,7 +111,7 @@ export function ChatPage() {
                   aria-current={t.id === activeThread.id ? 'true' : undefined}
                   onClick={() => navigate(`/m/messages/chat/${t.id}`)}
                 >
-                  <strong className="xj-heading-3">{pUser?.name ?? pId}</strong>
+                  <strong className="xj-heading-3">{pUser?.name ?? '校园组织'}</strong>
                   <span className="xj-caption">{t.activityTitle}</span>
                 </button>
               );
@@ -120,13 +121,13 @@ export function ChatPage() {
           <section className="xj-chat-window" aria-label="站内私信对话窗">
             <header style={{ borderBlockEnd: '1px solid var(--color-border-default)', paddingBlockEnd: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                <h1 className="xj-heading-2">{peer?.name ?? peerId}</h1>
-                <Badge tone="neutral">{activeThread.messages.length} 条消息</Badge>
+                <h1 className="xj-heading-2">{peer?.name ?? '校园组织'}</h1>
+                <Badge tone="neutral"><span {...rpBind('chat_count', activeThread.messages.length)}>{activeThread.messages.length} 条消息</span></Badge>
               </div>
-              <p className="xj-caption">咨询活动：{activeThread.activityTitle}</p>
+              <p className="xj-caption" {...rpBind('chat_title', activeThread.activityTitle)}>咨询活动：{activeThread.activityTitle}</p>
             </header>
 
-            <div className="xj-chat-messages" data-chat-thread-id={activeThread.id}>
+            <div className="xj-chat-messages" data-chat-thread-id={activeThread.id} {...rpSlot('chat_messages')}>
               {activeThread.messages.map((msg) => {
                 const isMine = msg.senderId === currentUser.id;
                 return (
@@ -149,14 +150,15 @@ export function ChatPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderBlockStart: '1px solid var(--color-border-default)', paddingBlockStart: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span className="xj-micro" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <Sparkles size={12} /> 快捷短语：
+                  <Sparkles size={12} strokeWidth={1.75} /> 快捷短语：
                 </span>
-                {quickReplies.map((phrase) => (
+                {quickReplies.map((phrase, idx) => (
                   <button
                     key={phrase}
                     type="button"
                     className="xj-pill"
                     data-interaction-id="m-chat-quick-reply"
+                    {...rpArg(String(idx))}
                     onClick={() => handleSend(phrase)}
                   >
                     {phrase.slice(0, 14)}…
@@ -174,7 +176,7 @@ export function ChatPage() {
                 <input
                   type="text"
                   className="xj-input"
-                  placeholder="输入私信内容，发送后学生与组织者双视角实时同步…"
+                  placeholder="输入私信内容…"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   data-chat-input="true"
@@ -185,7 +187,7 @@ export function ChatPage() {
                   primaryAction
                   data-interaction-id="m-chat-send"
                 >
-                  <Send size={16} />
+                  <Send size={16} strokeWidth={1.75} />
                   <span>发送</span>
                 </Button>
               </form>

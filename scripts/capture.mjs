@@ -578,7 +578,7 @@ async function verifyInteractionsInBrowser(browser, baseUrl, iaRoutes, targetPag
         await switchPersonaInBrowser(page, 'u-student-unverified');
 
         await page.locator('[data-interaction-id="m-auth-upload"]').click();
-        await page.locator('img[alt="模拟认证凭证"]').waitFor({ state: 'visible', timeout: 3000 });
+        await page.locator('img[alt="认证证明材料"]').waitFor({ state: 'visible', timeout: 3000 });
         verifiedIds.add('m-auth-upload');
 
         await page.locator('[data-interaction-id="m-auth-submit"]').click();
@@ -702,13 +702,16 @@ async function verifyInteractionsInBrowser(browser, baseUrl, iaRoutes, targetPag
         });
         await switchPersonaInBrowser(page, 'u-org-photo');
 
+        await page.locator('[data-checkin-tab="approval"]').click();
         await page.locator('[data-interaction-id="m-checkin-approve"]').first().click();
         verifiedIds.add('m-checkin-approve');
 
+        await page.locator('[data-checkin-tab="scan"]').click();
         await page.locator('[data-interaction-id="m-checkin-scan"]').click();
         await page.locator('[data-checkin-result="success"]').waitFor({ state: 'visible', timeout: 3000 });
         verifiedIds.add('m-checkin-scan');
 
+        await page.locator('[data-checkin-tab="noshow"]').click();
         await page.locator('[data-interaction-id="m-checkin-settle-noshow"]').click();
         await page.locator('dialog[open]').waitFor({ state: 'visible', timeout: 3000 });
         verifiedIds.add('m-checkin-settle-noshow');

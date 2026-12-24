@@ -249,7 +249,7 @@ export const usePlatformStore = create<PlatformStore>()(
           return { ok: false, code: 'INVALID_PHONE', message: '请输入有效的 11 位校园绑定手机号。' };
         }
         if (!/^\d{4,6}$/.test(cleanCode)) {
-          return { ok: false, code: 'INVALID_CODE', message: '请输入 4-6 位数字验证码（演示码 884826）。' };
+          return { ok: false, code: 'INVALID_CODE', message: '请输入 4-6 位数字验证码。' };
         }
         if (cleanPhone === '13800009999') {
           return {
@@ -261,7 +261,7 @@ export const usePlatformStore = create<PlatformStore>()(
         const state = get();
         const matched = state.users.find((u) => u.phone === cleanPhone);
         if (!matched) {
-          return { ok: false, code: 'NOT_FOUND', message: '未找到该手机号对应的校园账号，请先选择演示账号或联系管理员。' };
+          return { ok: false, code: 'NOT_FOUND', message: '未找到该手机号对应的校园账号，请核对后重试或联系管理员。' };
         }
         if (matched.banned) {
           return {
@@ -303,7 +303,7 @@ export const usePlatformStore = create<PlatformStore>()(
           return { ok: false, code: 'ALREADY_VERIFIED', message: '当前账号已完成认证，无需重复提交。' };
         }
         if (!input.realName.trim() || !input.idNumber.trim() || !input.department.trim() || !input.proofAsset) {
-          return { ok: false, code: 'INVALID_FORM', message: '请完整填写姓名/组织名称、证件号、院系/挂靠单位并上传模拟凭证。' };
+          return { ok: false, code: 'INVALID_FORM', message: '请完整填写姓名/组织名称、证件号、院系/挂靠单位并上传证明材料。' };
         }
 
         const now = new Date().toISOString();
@@ -384,7 +384,7 @@ export const usePlatformStore = create<PlatformStore>()(
             ...state.notifications,
           ],
         });
-        return { ok: true, message: `已通过「${target.name}」的认证审核，移动端权限即时解锁` };
+        return { ok: true, message: `已通过「${target.name}」的认证审核，对方已可报名与发布活动` };
       },
 
       rejectUserVerification: (userId, reason) => {
@@ -453,7 +453,7 @@ export const usePlatformStore = create<PlatformStore>()(
         });
         return {
           ok: true,
-          message: banned ? `已封禁「${target.name}」，移动端写入口已即时拦截` : `已解封「${target.name}」`,
+          message: banned ? `已封禁「${target.name}」，该账号将无法登录与报名` : `已解封「${target.name}」`,
         };
       },
 
@@ -461,7 +461,7 @@ export const usePlatformStore = create<PlatformStore>()(
         const state = get();
         const user = getUserById(state.users, state.currentUserId);
         if (user.banned) {
-          return { ok: false, code: 'BANNED', message: '账号已被封禁，禁止执行写操作。' };
+          return { ok: false, code: 'BANNED', message: '账号已被封禁，暂时无法操作。' };
         }
         getActivityById(state.activities, activityId);
         const existing = state.favoritesByUser[user.id] ?? [];
@@ -570,7 +570,7 @@ export const usePlatformStore = create<PlatformStore>()(
           category: input.category,
           organizerId: user.id,
           organizerName: user.name,
-          cover: input.cover || '/assets/covers/cover-hackathon.svg',
+          cover: input.cover || '/assets/covers/cover-hackathon.jpg',
           summary: input.summary.trim() || `${input.title.trim()} · 欢迎报名参与`,
           description: input.description.trim() || input.summary.trim() || input.title.trim(),
           startTime: input.startTime.trim(),
@@ -607,7 +607,7 @@ export const usePlatformStore = create<PlatformStore>()(
         return {
           ok: true,
           activityId,
-          message: mode === 'draft' ? '草稿已保存（仅发布者可见）' : '已提交后台审核（未审前不出现在学生端首页）',
+          message: mode === 'draft' ? '草稿已保存（仅发布者可见）' : '已提交审核，通过后将展示在首页',
         };
       },
 
@@ -818,7 +818,7 @@ export const usePlatformStore = create<PlatformStore>()(
           return {
             ok: false,
             code: 'PAYMENT_REQUIRED',
-            message: '付费票种需在模拟支付确认后才可生成电子票。',
+            message: '付费票种需完成支付后才能出票。',
           };
         }
 
@@ -892,7 +892,7 @@ export const usePlatformStore = create<PlatformStore>()(
           return {
             ok: false,
             code: 'TERMINAL_OR_INVALID',
-            message: `当前票券状态为「${ticket.status}」，互斥终态或非待核销票券不可退票。`,
+            message: `该票券当前不是待核销状态，无法退票。`,
           };
         }
 
@@ -1051,7 +1051,7 @@ export const usePlatformStore = create<PlatformStore>()(
         }
         const code = rawCode.trim().toUpperCase();
         if (!code) {
-          return { ok: false, code: 'EMPTY_CODE', message: '请输入或扫描 电子票核销码。' };
+          return { ok: false, code: 'EMPTY_CODE', message: '请输入或扫描电子票核销码。' };
         }
 
         const ticket = state.tickets.find(
@@ -1064,14 +1064,14 @@ export const usePlatformStore = create<PlatformStore>()(
           return {
             ok: false,
             code: 'ALREADY_CHECKED_IN',
-            message: `核销被拒绝：票码 ${ticket.qrCode} 已于先前完成核销，青春值与流水不重复发放。`,
+            message: `核销被拒绝：票码 ${ticket.qrCode} 已于先前完成核销，青春值不会重复发放。`,
           };
         }
         if (ticket.status !== 'active') {
           return {
             ok: false,
             code: 'INVALID_STATUS',
-            message: `票券当前状态为「${ticket.status}」，不可核销签到。`,
+            message: `该票券当前不是待核销状态，无法核销。`,
           };
         }
 
@@ -1259,7 +1259,7 @@ export const usePlatformStore = create<PlatformStore>()(
           return {
             ok: false,
             code: 'INSUFFICIENT_POINTS',
-            message: `青春值余额不足：兑换「${item.title}」需要 ${item.cost} 分，当前仅 ${user.youthPoints} 分（严禁负分兑换）。`,
+            message: `青春值余额不足：兑换「${item.title}」需要 ${item.cost} 分，当前仅 ${user.youthPoints} 分。`,
           };
         }
 
@@ -1369,7 +1369,7 @@ export const usePlatformStore = create<PlatformStore>()(
         set({ pointsRules: normalized });
         return {
           ok: true,
-          message: `已更新青春值规则（签到 +${normalized.checkin} · 有效期 ${normalized.validityDays} 天），移动端即时生效`,
+          message: `已更新青春值规则（签到 +${normalized.checkin} · 有效期 ${normalized.validityDays} 天），立即生效`,
         };
       },
 
@@ -1794,7 +1794,7 @@ export const usePlatformStore = create<PlatformStore>()(
             ok: false,
             code: 'DUPLICATE_REVIEW',
             pointsAwarded: 0,
-            message: '防刷分拦截：你已对本场活动完成首评，重复提交不再发放青春值。',
+            message: '你已评价过本场活动，不能重复提交。',
           };
         }
 
@@ -1936,7 +1936,7 @@ export const usePlatformStore = create<PlatformStore>()(
             ...state.notifications,
           ],
         });
-        return { ok: true, message: '已回复参与者评价（不额外发放青春值）' };
+        return { ok: true, message: '已回复参与者评价' };
       },
 
       publishAnnouncement: (input) => {

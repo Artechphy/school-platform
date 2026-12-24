@@ -1,17 +1,14 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { designTokens, getRouteByPageId } from '../../specs';
-import { Badge } from '../primitives/Badge';
+import { getRouteByPageId } from '../../specs';
 
 export function SpecShell({
   title,
   subtitle,
-  ssotLabel,
   children,
 }: {
   title: string;
   subtitle: string;
-  ssotLabel?: string;
   children: ReactNode;
 }) {
   const location = useLocation();
@@ -34,9 +31,6 @@ export function SpecShell({
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <Badge tone="blue">
-                SSOT: {ssotLabel ?? `specs/design-tokens.json v${designTokens.schema_version}`}
-              </Badge>
               <Link to={siblingRoute} className="xj-btn xj-btn--secondary xj-btn--sm">
                 {siblingLabel}
               </Link>
